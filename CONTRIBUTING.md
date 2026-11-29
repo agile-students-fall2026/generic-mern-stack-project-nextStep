@@ -2,15 +2,15 @@
 
 Details on the team's values and process:
 
-##NextStep
+## NextStep
 
-## Team Members:
+## Team Members
 Nalin
 Solomon
 Hazmin
 Hansom
 
-##Team Norms
+## Team Norms
 Weekly Standups: 
 1. Sunday 1pm
 2. Tuesday 12:30pm
@@ -23,7 +23,7 @@ Written update is required.
 Standups:
 Scrum Master writes a summary of standups and next steps on Discord. 
 
-##Git workflow
+## Git workflow
 Use Standard Git staging and push.
 One line of message for push.
 
@@ -34,31 +34,31 @@ One line of message for push.
 5. Request a review from at least one member through Discord
 6. Merge the branch after approval
 
-##Sprint 0 roles:
+## Sprint 0 roles
 Product Owner: Solomon
 Scrum Master: Nalin
 Developer: Jasmin
 Developer: Hansom
 
-##Sprint 1 roles:
+## Sprint 1 roles
 Product Owner: Jasmin
 Scrum Master: Solomon
 Developer: Nalin
 Developer: Hansom
 
-##Sprint 2 roles:
+## Sprint 2 roles
 Product Owner: Nalin
 Scrum Master: Jasmin
 Developer: Solomon
 Developer: Hansom
 
-##Sprint 3 roles:
+## Sprint 3 roles
 Product Owner: Solomon
 Scrum Master: Hansom
 Developer: Nalin
 Developer: Jasmin
 
-##Sprint 4 roles:
+## Sprint 4 roles
 Product Owner: Jasmin
 Scrum Master: Solomon
 Developer: Nalin
