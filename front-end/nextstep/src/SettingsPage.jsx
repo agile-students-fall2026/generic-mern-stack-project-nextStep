@@ -26,7 +26,7 @@ function SettingsPage() {
                 </header>
                 <section className="settings-options">
                     <button className="btn btn-secondary" type="button" onClick={() => navigate('/accessibility')}>
-                        Accessability
+                        Accessibility
                     </button>
                     <button className="btn btn-secondary" type="button" onClick={() => navigate('/request-history')}>My Requests</button>
 
