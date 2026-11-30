@@ -17,7 +17,7 @@ function ProfilePage() {
 
     useEffect(() => {   //grabbing profile from back-end route
         let ignore = false
-        fetch('http://localhost:3001/api/profile', {
+        fetch('/api/profile', {
             headers: {
                 'Authorization': `Bearer ${auth.accessToken}`
             }
@@ -49,7 +49,7 @@ function ProfilePage() {
         e.preventDefault()
 
         try {
-            const response = await fetch('http://localhost:3001/api/profile', {
+            const response = await fetch('/api/profile', {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -88,7 +88,7 @@ function ProfilePage() {
     const handleDelete = async () => {    //tracks is user attempts to delete profile
         if (window.confirm('Are you sure you want to Delete your profile?')) {
             try {
-                const response = await fetch('http://localhost:3001/api/profile', {
+                const response = await fetch('/api/profile', {
                     method: 'DELETE',
                     headers: {
                         'Authorization': `Bearer ${auth.accessToken}`
