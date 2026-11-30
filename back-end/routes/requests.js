@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 
 const router = express.Router();
 
-// Same secret auth.js uese to sign tokens.
+// Same secret auth.js uses to sign tokens.
 const jwtSecret = process.env.JWT_SECRET ?? 'development-only-secret-change-before-deploy';
 
 // Every request is stored in this variable. 
