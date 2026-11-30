@@ -38,7 +38,12 @@ const TaskPage = () => {
             <button type='button' className='back-button' onClick={() => navigate('/home')}>Back to Home</button>
 
             <div className="step-screen" onClick={nextStep}>
-                <p>{steps[current]}</p>
+                <img
+                    className="step-image"
+
+                    src={steps[current].image}
+                />
+                <p>{steps[current].text}</p>
             </div>
 
             <p>{current + 1} of {steps.length}</p>
