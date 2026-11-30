@@ -54,7 +54,7 @@ describe("Tasks API", function () {
     it('puts the taskId in each step', async function(){
         const response = await fetch(`${baseUrl}/api/tasks/amazon-orders`)
         const data = await response.json()
-        for (const step of data-steps){
+        for (const step of data.steps){
             expect(step.text).to.include('amazon-orders')
         }
     })
