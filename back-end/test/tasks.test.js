@@ -24,6 +24,16 @@ describe("Tasks API", function () {
         }
     })
 
+    it("returns the list of tasks for the Home page", async function () {
+        const response = await fetch(`${baseUrl}/api/tasks`)
+        const data = await response.json()
+        expect(response.status).to.equal(200)
+        expect(data).to.be.an("array")
+        expect(data.length).to.be.greaterThan(0)
+        expect(data[0]).to.have.property("id")
+        expect(data[0]).to.have.property("title")
+    })
+
     it("returns 200 for a task", async function () {
         const response = await fetch(`${baseUrl}/api/tasks/youtube-mute`)
         expect(response.status).to.equal(200)
