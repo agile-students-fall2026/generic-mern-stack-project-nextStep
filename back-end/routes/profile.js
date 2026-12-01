@@ -114,8 +114,8 @@ router.put('/', async (req, res) => {
         const { username, name, email, age } = req.body ?? {}
 
         if (
-            Object.hasOwn(req.body ?? {}, "password") ||
-            Object.hasOwn(req.body ?? {}, "passwordHash")
+            Object.hasOwn(req.body ?? {}, "password") ||    //checking if user is trying to change password in this route
+            Object.hasOwn(req.body ?? {}, "passwordHash")   //user must first verify current password to update/change their passowrd
         ) {
             return res.status(400).json({
                 error: "Password change requires current password"
@@ -225,8 +225,8 @@ const defaultAccessibility = {
     lowContrast: false
 }
 
-function authenticateAccount(req, res, next) {
-    const authorization = req.get("Authorization") ?? ""
+function authenticateAccount(req, res, next) {  //this is the middleware that checks users JWT toekn before allowing access to the route
+    const authorization = req.get("Authorization") ?? ""    //if token valid we can save the users account in req.account for use in the route
     const token = authorization.match(/^Bearer ([^\s]+)$/i)
 
     if (!token) {
@@ -237,8 +237,8 @@ function authenticateAccount(req, res, next) {
 
     try {
         const jwtSecret = process.env.JWT_SECRET ?? "development-only-secret-change-before-deploy"
-        const decoded = jwt.verify(token[1], jwtSecret)
-        const account = getAccountById(decoded.sub)
+        const decoded = jwt.verify(token[1], jwtSecret) //checking if JWT has valid signature 
+        const account = getAccountById(decoded.sub) //retreives account with the id stored in the JWT 
 
         if (!account) {
             return res.status(401).json({
@@ -268,7 +268,7 @@ router.get("/accessibility", authenticateAccount, (req, res) => {
 router.put("/accessibility", authenticateAccount, (req, res) => {
     const { sizeIndex, darkMode, lowContrast } = req.body ?? {}
 
-    //makings sure inputs are valid 
+    //makings sure accessibility inputs are valid before saving them to the users account
     if (!Number.isInteger(sizeIndex) || sizeIndex < 0 || sizeIndex > 4 || typeof darkMode !== "boolean" || typeof lowContrast !== "boolean") {
         return res.status(400).json({
             error: "Invalid accessibility settings"
@@ -299,23 +299,23 @@ router.put("/change-password", authenticateAccount, async (req, res) => {
             error: "Invalid Password"
         })
     }
-    const account = req.account
-    const passwordMatches = await bcrypt.compare(
+    const account = req.account //getting the account that we verified using authentication middleware
+    const passwordMatches = await bcrypt.compare(   //comparing the current password provided by the user with the hashed password stored in the account
         currentPassword,
         account.passwordHash
     )
 
-    if (!passwordMatches) {
+    if (!passwordMatches) { //if password is incorrect we reject the password change
         return res.status(401).json({
             error: "Incorrect current password"
         })
     }
-    if (currentPassword === newPassword) {
+    if (currentPassword === newPassword) {  //we do not allow the for the current password to be the same as the new password
         return res.status(400).json({
             error: "New password cannot be the same as current password"
         })
     }
-    const newPasswordHash = await bcrypt.hash(newPassword, 12)
+    const newPasswordHash = await bcrypt.hash(newPassword, 12)  //hashing the new password for security  and updating it to users account 
     const updatedAccount = updateAccountById(account.id, {
         passwordHash: newPasswordHash
     })
@@ -324,7 +324,7 @@ router.put("/change-password", authenticateAccount, async (req, res) => {
             error: "Password change failed"
         })
     }
-    return res.status(200).json({
+    return res.status(200).json({   //letting frontend know password change was successful
         message: "Password changed successfully"
     })
 })

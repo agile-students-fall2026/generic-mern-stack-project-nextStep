@@ -13,8 +13,8 @@ function ProfilePage() {
     const [showPassword, setShowPassword] = useState(false) //to show or hide password
     const [isDirty, setIsDirty] = useState(false) // tracks the user editing the profile
     const { auth, setAuth } = useContext(AuthContext)    //reading logged in users data
-    const [passwordForm, setPasswordForm] = useState({
-        currentPassword: '',
+    const [passwordForm, setPasswordForm] = useState({  //stores password inputs separately from the regular profile info
+        currentPassword: '',                            //allows users to update profile without needing password verification
         newPassword: '',
         confirmPassword: ''
     })
@@ -50,15 +50,16 @@ function ProfilePage() {
         }
     }, [auth?.accessToken])
 
+    //handles password change separately from the rest of the profile info
     const handleChangePassword = async (e) => {
         e.preventDefault()
         const { currentPassword, newPassword, confirmPassword } = passwordForm
-        if (newPassword !== confirmPassword) {
+        if (newPassword !== confirmPassword) {  //makes sure new password and confirmation match
             alert("New password does not match")
             return
         }
         try {
-            const response = await fetch(
+            const response = await fetch(   //sends current and new passwotd to the back-end for verification
                 'http://localhost:3001/api/profile/change-password',
                 {
                     method: "PUT",
@@ -73,12 +74,13 @@ function ProfilePage() {
                 }
             )
             const data = await response.json()
+            //display backend error if passwod change is rejected 
             if (!response.ok) {
                 alert(data.error || "Password chnge failed")
                 return
             }
             alert("Password change succesfully!")
-            setPasswordForm({
+            setPasswordForm({   //we clear inputs after a successful password change
                 currentPassword: '',
                 newPassword: '',
                 confirmPassword: ''
@@ -197,7 +199,7 @@ function ProfilePage() {
                     <h1 className="page-title">Profile</h1>
                 </header>
                 <p className="page-description">Update your personal information.</p>
-                <form className="profile-form" onSubmit={handleSave}>
+                <form className="profile-form" onSubmit={handleSave}>   {/*saves the perseonal info without changing account password */}
                     <label className="field">
                         <span className="field-label">Edit Username</span>
                         <input
@@ -273,7 +275,7 @@ function ProfilePage() {
                     )}
 
                 </form>
-                <section className="password-section">
+                <section className="password-section">  {/*separate form for password changes after verifying current password */}
                     <h2>Change Password</h2>
                     <form className="profile-form" onSubmit={handleChangePassword}>
                         <label className="field">
