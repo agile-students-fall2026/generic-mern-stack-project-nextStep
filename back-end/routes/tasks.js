@@ -2,9 +2,69 @@ import express from 'express';
 
 const router = express.Router();
 
-// GET taskId: for the slides of the one task
-// Mock data for sprint 2. Real steps will come from the dtatbase
+// List of tasks the user can pick on the Home page.
+// Mock data for now. Later this will come from the database.
+const tasks = [
+    {
+        id: 'youtube-fullscreen',
+        title: 'How to make a YouTube video fullscreen',
+        url: 'https://www.youtube.com'
+    },
+    {
+        id: 'youtube-captions',
+        title: 'How to turn on YouTube captions',
+        url: 'https://www.youtube.com'
+    },
+    {
+        id: 'youtube-volumn-up',
+        title: 'How to turn up the volume on a YouTube video',
+        url: 'https://www.youtube.com'
+    },
+    {
+        id: 'youtube-mute',
+        title: 'How to mute a YouTube video',
+        url: 'https://www.youtube.com'
+    },
+    {
+        id: 'youtube-history',
+        title: 'How to see your YouTube watch history',
+        url: 'https://www.youtube.com'
+    },
+    {
+        id: 'youtube-subscriptions',
+        title: 'How to see your YouTube subscriptions',
+        url: 'https://www.youtube.com'
+    },
+    {
+        id: 'amazon-orders',
+        title: 'How to see your Amazon orders',
+        url: 'https://www.amazon.com/'
+    },
+    {
+        id: 'amazon-search',
+        title: 'How to search on Amazon',
+        url: 'https://www.amazon.com/'
+    },
+    {
+        id: 'amazon-account',
+        title: 'How to see your Amazon account',
+        url: 'https://www.amazon.com/'
+    },
+    {
+        id: 'facebook-marketplace',
+        title: 'How to go to Facebook Marketplace',
+        url: 'https://www.facebook.com/'
+    },
+];
 
+// GET /api/tasks: sends the whole list for the Home page
+// This has to be above /:taskId, or Express would treat "/" like a task id
+router.get('/', (req, res) => {
+    return res.json(tasks);
+});
+
+// GET /api/tasks/:taskId: sends the slides for one task
+// Mock data for now. Real steps will come from the database
 router.get('/:taskId', (req, res) => {
     const taskId = req.params.taskId;
 
@@ -12,8 +72,7 @@ router.get('/:taskId', (req, res) => {
         `${taskId} Step 1`,
         `${taskId} Step 2`,
         `${taskId} Step 3`,
-
-    ]
+    ];
     return res.json({ taskId: taskId, steps: steps });
 });
 
