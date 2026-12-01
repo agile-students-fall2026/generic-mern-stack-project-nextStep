@@ -51,11 +51,22 @@ describe("Tasks API", function () {
         expect(data.steps).to.have.lengthOf(3)
     })
 
-    it("puts the taskId in each step", async function () {
+    it('puts the taskId in each step', async function(){
         const response = await fetch(`${baseUrl}/api/tasks/amazon-orders`)
         const data = await response.json()
-        for (const step of data.steps) {
-            expect(step).to.include("amazon-orders")
+        for (const step of data.steps){
+            expect(step.text).to.include('amazon-orders')
         }
+    })
+    it("gives each step an image", async function () {
+        const response = await fetch(`${baseUrl}/api/tasks/youtube-mute`)
+        const data = await response.json()
+        for (const step of data.steps) {
+            expect(step).to.have.property("image")
+        }
+    })
+    it("serves the step image as a static file", async function () {
+        const response = await fetch(`${baseUrl}/api/images/step1.jpg`)
+        expect(response.status).to.equal(200)
     })
 })

@@ -69,9 +69,9 @@ router.get('/:taskId', (req, res) => {
     const taskId = req.params.taskId;
 
     const steps = [
-        `${taskId} Step 1`,
-        `${taskId} Step 2`,
-        `${taskId} Step 3`,
+        { text: `${taskId} Step 1`, image: "/api/images/step1.jpg" },
+        { text: `${taskId} Step 2`, image: "/api/images/step2.jpg" },
+        { text: `${taskId} Step 3`, image: "/api/images/step3.jpg" },
     ];
     return res.json({ taskId: taskId, steps: steps });
 });
