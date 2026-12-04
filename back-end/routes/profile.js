@@ -1,24 +1,12 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
-import profiles from '../mockData/profiles.json' with { type: 'json' } //connecting to the mock data
 import jwt from 'jsonwebtoken'
 import { getAccountById, updateAccountById, deleteAccountById } from './auth.js'
 
 const router = express.Router() //route that is for profile page backend
 
-//temp mock user
-// let profile = {
-//     id: 2,
-//     username: 'Adam S.',
-//     name: 'Adam Smith',
-//     email: 'adamsmith@gmail.com',
-//     age: 72
-// }
-
-let profile = profiles[0] ? { ...profiles[0] } : null
-
 //get method to retrieve profile info
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
     //function to work with mockaroo data
     //     //not allowing null profiles as acceptable
     //     if (!profile) {
@@ -42,7 +30,8 @@ router.get('/', (req, res) => {
     try {   //verifying token using same auth.js secret
         const jwtSecret = process.env.JWT_SECRET ?? "development-only-secret-change-before-deploy"
         const decoded = jwt.verify(token[1], jwtSecret)
-        const account = getAccountById(decoded.sub)
+        // Load this user's saved profile from MongoDB.
+        const account = await getAccountById(decoded.sub)
 
         if (!account) {
             return res.status(404).json({
@@ -105,7 +94,8 @@ router.put('/', async (req, res) => {
         const jwtSecret = process.env.JWT_SECRET ?? "development-only-secret-change-before-deploy"
         const decoded = jwt.verify(token[1], jwtSecret)
 
-        const account = getAccountById(decoded.sub)
+        // Load the saved account before applying profile changes.
+        const account = await getAccountById(decoded.sub)
         if (!account) {
             return res.status(404).json({
                 error: "Profile does not exist"
@@ -145,10 +135,16 @@ router.put('/', async (req, res) => {
         if (password !== undefined) {
             changes.passwordHash = await bcrypt.hash(password, 12)
         }
-        const updatedAccount = updateAccountById(account.id, changes)
+        // Save the validated changes and detect duplicate usernames or emails.
+        const updatedAccount = await updateAccountById(account.id, changes)
         if (updatedAccount === false) {
             return res.status(409).json({
                 error: "Username or email is already used"
+            })
+        }
+        if (!updatedAccount) {
+            return res.status(404).json({
+                error: "Profile does not exist"
             })
         }
         res.json({
@@ -172,7 +168,7 @@ router.put('/', async (req, res) => {
 })
 
 //logic for deleteing a profile
-router.delete('/', (req, res) => {
+router.delete('/', async (req, res) => {
     // if (!profile) {
     //     return res.status(404).json({
     //         error: "Profile does not exist"
@@ -195,13 +191,14 @@ router.delete('/', (req, res) => {
         const jwtSecret = process.env.JWT_SECRET ?? "development-only-secret-change-before-deploy"
         const decoded = jwt.verify(token[1], jwtSecret)
 
-        const account = getAccountById(decoded.sub)
+        // Find and delete this user's saved account.
+        const account = await getAccountById(decoded.sub)
         if (!account) {
             return res.status(404).json({
                 error: "Profile foes not exist"
             })
         }
-        deleteAccountById(account.id)
+        await deleteAccountById(account.id)
         res.json({
             message: "Profile Deleted successfully"
         })

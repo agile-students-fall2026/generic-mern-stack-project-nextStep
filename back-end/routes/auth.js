@@ -1,13 +1,14 @@
 import bcrypt from "bcryptjs";
-import { randomUUID } from "node:crypto";
 import express from "express";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
+import User from "../db-models/User.js";
 
 const router = express.Router();
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const usernamePattern = /^[a-zA-Z0-9_]{3,30}$/;
-const users = new Map();
-const jwtSecret = process.env.JWT_SECRET ?? "development-only-secret-change-before-deploy";
+const getJwtSecret = () => process.env.JWT_SECRET ?? "development-only-secret-change-before-deploy";
+const isDuplicateKeyError = (error) => error?.code === 11000;
 
 router.post("/signup", async (req, res) => {
   const { name, username, email, password, age } = req.body ?? {};
@@ -34,23 +35,24 @@ router.post("/signup", async (req, res) => {
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const isDuplicate = [...users.values()].some(
-    (account) => account.username === normalizedUsername || account.email === normalizedEmail,
-  );
-  if (isDuplicate) {
-    return res.status(409).json({ message: "Username or email is already in use." });
+  let account;
+  try {
+    // Save the account after validating the details and hashing the password.
+    account = await User.create({
+      name: normalizedName,
+      username: normalizedUsername,
+      email: normalizedEmail,
+      passwordHash,
+      age: parsedAge,
+      roles: ["user"],
+    });
+  } catch (error) {
+    if (isDuplicateKeyError(error)) {
+      // A duplicate username or email is rejected by MongoDB's unique index.
+      return res.status(409).json({ message: "Username or email is already in use." });
+    }
+    throw error;
   }
-
-  const account = {
-    id: randomUUID(),
-    name: normalizedName,
-    username: normalizedUsername,
-    email: normalizedEmail,
-    passwordHash,
-    age: parsedAge,
-    roles: ["user"],
-  };
-  users.set(account.id, account);
 
   return res.status(201).json({
     message: "Account created successfully.",
@@ -76,10 +78,10 @@ router.post("/login", async (req, res) => {
   }
 
   const normalizedIdentifier = identifier.trim().toLowerCase();
-  const account = [...users.values()].find(
-    (candidate) =>
-      candidate.username === normalizedIdentifier || candidate.email === normalizedIdentifier,
-  );
+  // Ask for the hidden password hash only when checking a sign-in.
+  const account = await User.findOne({
+    $or: [{ username: normalizedIdentifier }, { email: normalizedIdentifier }],
+  }).select("+passwordHash");
 
   if (!account || !(await bcrypt.compare(password, account.passwordHash))) {
     return res.status(401).json({ message: "Invalid username/email or password." });
@@ -87,7 +89,7 @@ router.post("/login", async (req, res) => {
 
   const accessToken = jwt.sign(
     { sub: account.id, roles: account.roles },
-    jwtSecret,
+    getJwtSecret(),
     { expiresIn: "1h" },
   );
   return res.json({
@@ -112,7 +114,7 @@ router.get("/me", async (req, res) => {
 
   let tokenPayload;
   try {
-    tokenPayload = jwt.verify(authorization[1], jwtSecret);
+    tokenPayload = jwt.verify(authorization[1], getJwtSecret());
   } catch (error) {
     if (error instanceof jwt.JsonWebTokenError) {
       return res.status(401).json({ message: "The access token is invalid or expired." });
@@ -120,7 +122,13 @@ router.get("/me", async (req, res) => {
     throw error;
   }
 
-  const account = users.get(tokenPayload.sub);
+  const subject =
+    tokenPayload && typeof tokenPayload === "object" && typeof tokenPayload.sub === "string"
+      ? tokenPayload.sub
+      : null;
+  const account = subject && mongoose.isObjectIdOrHexString(subject)
+    ? await User.findById(subject)
+    : null;
   if (!account) {
     return res.status(401).json({ message: "The account for this token no longer exists." });
   }
@@ -136,31 +144,34 @@ router.get("/me", async (req, res) => {
   });
 });
 
-//finding the registered account to edit
+// These helpers let profile routes use the saved MongoDB account.
 export function getAccountById(id) {
-  return users.get(id)
-}
-
-//functino to update user profile
-export function updateAccountById(id, changes) {
-  const account = users.get(id)
-  if (!account) {
-    return null
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return null;
   }
-  //checks that users are not recreating other users name/email
-  const duplicate = [...users.values()].some(user =>
-    user.id !== id &
-    (user.username === changes.username || user.email == changes.email)
-  )
-  if (duplicate) {
-    return false
-  } Object.assign(account, changes)
-  return account
+  return User.findById(id);
 }
 
-//function to deletes profile
-export function deleteAccountById(id) {
-  return users.delete(id)
+export async function updateAccountById(id, changes) {
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return null;
+  }
+  try {
+    return await User.findByIdAndUpdate(id, changes, { new: true, runValidators: true });
+  } catch (error) {
+    if (isDuplicateKeyError(error)) {
+      return false;
+    }
+    throw error;
+  }
+}
+
+export async function deleteAccountById(id) {
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return false;
+  }
+  const account = await User.findByIdAndDelete(id);
+  return Boolean(account);
 }
 
 export default router;

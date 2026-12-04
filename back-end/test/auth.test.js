@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import mongoose from "mongoose";
 import app from "../server.js";
+import { connectToDatabase } from "../db.mjs";
+import User from "../db-models/User.js";
 
 describe("authentication API", function () {
   let server;
@@ -33,6 +36,12 @@ describe("authentication API", function () {
   }
 
   before(async function () {
+    if (!process.env.TEST_DSN) {
+      throw new Error("TEST_DSN must point to a dedicated test database.");
+    }
+    // Keep test accounts separate from real app accounts.
+    await connectToDatabase(process.env.TEST_DSN);
+
     server = app.listen(0);
     await new Promise((resolve, reject) => {
       server.once("listening", resolve);
@@ -55,6 +64,13 @@ describe("authentication API", function () {
       await new Promise((resolve, reject) => {
         server.close((error) => (error ? reject(error) : resolve()));
       });
+    }
+    if (mongoose.connection.readyState === 1) {
+      if (account) {
+        // Remove the test account after the tests finish.
+        await User.deleteOne({ email: account.email });
+      }
+      await mongoose.disconnect();
     }
   });
 
