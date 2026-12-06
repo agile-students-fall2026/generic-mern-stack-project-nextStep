@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Request from "./db-models/Request.js";
 import User from "./db-models/User.js";
+import Task from './db-models/Task.js'
 
 export async function connectToDatabase(uri = process.env.DSN) {
   if (!uri) {
@@ -9,5 +10,5 @@ export async function connectToDatabase(uri = process.env.DSN) {
 
   await mongoose.connect(uri);
   // Build indexes before serving requests so unique fields are enforced.
-  await Promise.all([User.init(), Request.init()]);
+  await Promise.all([User.init(), Request.init(), Task.init()]);
 }
