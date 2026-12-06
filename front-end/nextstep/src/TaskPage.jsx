@@ -1,6 +1,6 @@
-import { useState,useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import api from './api';
-import { useParams,useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import useAccessibility from './useAccessibility';
 import './css/pages.css';
 
@@ -14,11 +14,50 @@ const TaskPage = () => {
     // setSteps is a function that updates the steps state. When you call setSteps, React will redraw the page with the new steps. 
     const [steps, setSteps] = useState([]);
 
-    useEffect(() => {
-        api.get(`/tasks/${taskId}`).then((response) => setSteps(response.data.steps))
-    }, [taskId]);
+    //stores the title recieved from backend
+    const [title, setTitle] = useState('')
+
+    //tracks if were waiting for backend response 
+    const [loading, setLoading] = useState(true)
+
+    //stores error message 
+    const [error, setError] = useState('')
+
     // useState remembers which step is showing. A plain variable would reset on every redraw.
     const [current, setCurrent] = useState(0);
+
+    useEffect(() => {
+        let ignore = false
+
+        //resetting page is another guide is selected
+        setLoading(true)
+        setError('')
+        setSteps([])
+        setTitle('')
+        setCurrent(0)
+        //request the selected guide by user to backend
+        api.get(`/tasks/${taskId}`).then((response) => {
+            if (ignore) return
+            setTitle(response.data.title)   //storing the guide title and instructions 
+            setSteps(response.data.steps ?? [])
+
+        }).catch((err) => {
+            if (ignore) return
+            setError(//display error if guidance is not found
+                err.response?.status === 404 ? 'Guide not found.' : 'Unable to load guide.'
+            )
+        }).finally(() => {
+            if (!ignore) {
+                setLoading(false)
+            }
+        })
+        return () => {
+            ignore = true
+        }
+    }, [taskId])
+
+
+
     function nextStep() {
         // 3 steps means positions 0, 1, 2, so stop at length - 1
         if (current < steps.length - 1) {
@@ -27,28 +66,47 @@ const TaskPage = () => {
     }
 
     // If the steps are not loaded, show a loading message.
-    if (steps.length === 0) {
+    if (loading) {
         return <p>Loading guide...</p>;
     }
-    
-    return (
-        <div className="task-container">
 
-            <h1>Task: {taskId}</h1>
-            <button type='button' className='back-button' onClick={() => navigate('/home')}>Back to Home</button>
-
-            <div className="step-screen" onClick={nextStep}>
-                <img
-                    className="step-image"
-
-                    src={steps[current].image}
-                />
-                <p>{steps[current].text}</p>
+    if (error) {
+        return (
+            <div className="task-container">
+                <p>{error}</p>
+                <button type='button' className='back-button' onClick={() => navigate('/home')}>
+                    Back to Home
+                </button>
+            </div>
+        );
+    }
+    //if the guide exists but there are no instructions 
+    if (steps.length === 0) {
+        return (
+            <div className='task-container'>
+                <h1>{title}</h1>
+                <p>No guidance steps available yet.</p>
+                <button type="button" className='back-button' onClick={() => navigate('/home')}>
+                    Back to Home
+                </button>
             </div>
 
+        )
+    }
+    return (
+        <div className='task-container' onClick={nextStep}>
+            <h1>{title}</h1>
+            <button type='button' className='back-button' onClick={() => navigate('/home')}>
+                Back to Home
+            </button>
+
+            <div className='step-screen' onClick={nextStep}>
+                <img className='step-image' scr={steps[current].image} alt={`Step ${current + 1}: $(steps[current].text`} />
+                <p>{steps[current].text}</p>
+            </div>
             <p>{current + 1} of {steps.length}</p>
         </div>
-    );
+    )
 };
 
 export default TaskPage;
