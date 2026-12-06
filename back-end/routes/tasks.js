@@ -23,7 +23,18 @@ const tasks = [
     {
         id: 'youtube-mute',
         title: 'How to mute a YouTube video',
-        url: 'https://www.youtube.com'
+        url: 'https://www.youtube.com',
+        //adding individual steps for this speficied task
+        steps: [
+            {
+                text: 'Open Youtube and select a video to play.',
+                image: '/api/images/step1.jpg'
+            },
+            {
+                text: 'Find the speaker icon near the bottom of the video player.',
+                image: '/api/images/step2.jpg'
+            }
+        ]
     },
     {
         id: 'youtube-history',
@@ -65,15 +76,31 @@ router.get('/', (req, res) => {
 
 // GET /api/tasks/:taskId: sends the slides for one task
 // Mock data for now. Real steps will come from the database
-router.get('/:taskId', (req, res) => {
-    const taskId = req.params.taskId;
+router.get('/:taskId', (req, res) => {  //finding selected guide and return info and steps 
+    //const taskId = req.params.taskId;
+    const task = tasks.find(    //finding the task that matches the taskId from the request parameters
+        task => task.id === req.params.taskId
+    )
+    //return error mess if task does not exist 
+    if (!task) {
+        return res.status(404).json({
+            error: 'Guide not found'
+        })
+    }
+    //return tasks personal steps
+    return res.json({
+        taskId: task.id,
+        title: task.title,
+        url: task.url,
+        steps: task.steps ?? []
+    })
 
-    const steps = [
-        { text: `${taskId} Step 1`, image: "/api/images/step1.jpg" },
-        { text: `${taskId} Step 2`, image: "/api/images/step2.jpg" },
-        { text: `${taskId} Step 3`, image: "/api/images/step3.jpg" },
-    ];
-    return res.json({ taskId: taskId, steps: steps });
+    // const steps = [
+    //     { text: `${taskId} Step 1`, image: "/api/images/step1.jpg" },
+    //     { text: `${taskId} Step 2`, image: "/api/images/step2.jpg" },
+    //     { text: `${taskId} Step 3`, image: "/api/images/step3.jpg" },
+    // ];
+    //return res.json({ taskId: taskId, steps: steps });
 });
 
 export default router;
