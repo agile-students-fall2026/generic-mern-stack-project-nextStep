@@ -43,6 +43,12 @@ const userSchema = new mongoose.Schema(
       type: [String],
       default: ["user"],
     },
+    // Accessibility settings. New users get these defaults.
+    accessibility: {
+      sizeIndex: { type: Number, default: 1, min: 0, max: 4 },
+      darkMode: { type: Boolean, default: false },
+      lowContrast: { type: Boolean, default: false },
+    },
   },
   { timestamps: true },
 );
