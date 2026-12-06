@@ -7,7 +7,7 @@ import authRouter from "./routes/auth.js";
 import requestsRouter from "./routes/requests.js";
 import profileRoutes from "./routes/profile.js";
 import tasksRouter from "./routes/tasks.js";
-
+import { connectToDatabase } from "./db.mjs";
 
 dotenv.config();
 
@@ -32,11 +32,15 @@ app.use((error, req, res, next) => {
   res.status(500).json({ message: "Internal server error" });
 });
 
-export function startServer() {
+export async function startServer() {
   if (process.env.NODE_ENV === "production" &&
       (!process.env.JWT_SECRET || Buffer.byteLength(process.env.JWT_SECRET) < 32)) {
     throw new Error("Production requires a JWT_SECRET of at least 32 bytes.");
   }
+
+  // connect to MongoDB before taking requests
+  await connectToDatabase();
+  console.log("Connected to MongoDB");
 
   const port = Number(process.env.PORT ?? 3001);
 
@@ -46,12 +50,10 @@ export function startServer() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  try {
-    startServer();
-  } catch (error) {
-    console.error("Unable to start API server:", error);
+  startServer().catch((error) => {
+    console.error("Unable to start API server:", error.message);
     process.exitCode = 1;
-  }
+  });
 }
 
 export default app;

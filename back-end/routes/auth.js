@@ -54,23 +54,6 @@ router.post("/signup", async (req, res) => {
     throw error;
   }
 
-  const account = {
-    id: randomUUID(),
-    name: normalizedName,
-    username: normalizedUsername,
-    email: normalizedEmail,
-    passwordHash,
-    age: parsedAge,
-    roles: ["user"],
-    //adding accessibilities track
-    accessibility: {
-      sizeIndex: 1,
-      darkMode: false,
-      lowContrast: false,
-    }
-  };
-  users.set(account.id, account);
-
   return res.status(201).json({
     message: "Account created successfully.",
     user: {

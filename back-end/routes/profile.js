@@ -136,7 +136,7 @@ router.put('/', async (req, res) => {
             age: updatedAge
         }
 
-        const updatedAccount = updateAccountById(account.id, changes)
+        const updatedAccount = await updateAccountById(account.id, changes)
         if (updatedAccount === false) {
             return res.status(409).json({
                 error: "Username or email is already used"
@@ -221,7 +221,7 @@ const defaultAccessibility = {
     lowContrast: false
 }
 
-function authenticateAccount(req, res, next) {  //this is the middleware that checks users JWT toekn before allowing access to the route
+async function authenticateAccount(req, res, next) {  //this is the middleware that checks users JWT toekn before allowing access to the route
     const authorization = req.get("Authorization") ?? ""    //if token valid we can save the users account in req.account for use in the route
     const token = authorization.match(/^Bearer ([^\s]+)$/i)
 
@@ -234,7 +234,7 @@ function authenticateAccount(req, res, next) {  //this is the middleware that ch
     try {
         const jwtSecret = process.env.JWT_SECRET ?? "development-only-secret-change-before-deploy"
         const decoded = jwt.verify(token[1], jwtSecret) //checking if JWT has valid signature 
-        const account = getAccountById(decoded.sub) //retreives account with the id stored in the JWT 
+        const account = await getAccountById(decoded.sub) //retreives account with the id stored in the JWT 
 
         if (!account) {
             return res.status(401).json({
@@ -260,8 +260,9 @@ router.get("/accessibility", authenticateAccount, (req, res) => {
 
     })
 })
+
 //putting the users updated preferences on accessibility 
-router.put("/accessibility", authenticateAccount, (req, res) => {
+router.put("/accessibility", authenticateAccount, async (req, res) => {
     const { sizeIndex, darkMode, lowContrast } = req.body ?? {}
 
     //makings sure accessibility inputs are valid before saving them to the users account
@@ -275,12 +276,13 @@ router.put("/accessibility", authenticateAccount, (req, res) => {
         darkMode,
         lowContrast
     }
+    // save the new settings to MongoDB
+    await req.account.save()
     res.json({
         message: "Preferences saved!",
         accessibility: req.account.accessibility,
     })
 })
-
 router.put("/change-password", authenticateAccount, async (req, res) => {
     const { currentPassword, newPassword } = req.body ?? {}
     if (
@@ -295,7 +297,8 @@ router.put("/change-password", authenticateAccount, async (req, res) => {
             error: "Invalid Password"
         })
     }
-    const account = req.account //getting the account that we verified using authentication middleware
+    const account = await getAccountById(req.account.id).select("+passwordHash") //get the account again, this time with the password hash
+
     const passwordMatches = await bcrypt.compare(   //comparing the current password provided by the user with the hashed password stored in the account
         currentPassword,
         account.passwordHash
@@ -312,7 +315,7 @@ router.put("/change-password", authenticateAccount, async (req, res) => {
         })
     }
     const newPasswordHash = await bcrypt.hash(newPassword, 12)  //hashing the new password for security  and updating it to users account 
-    const updatedAccount = updateAccountById(account.id, {
+    const updatedAccount = await updateAccountById(account.id, {
         passwordHash: newPasswordHash
     })
     if (!updatedAccount) {
