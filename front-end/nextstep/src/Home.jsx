@@ -1,65 +1,21 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom'
+import api from './api';
 import useAccessibility from './useAccessibility';
 import './css/pages.css'
 
-// Task objects
-// This is a list of tasks that the user can try. Each task has an id, title, and url.
-const TASKS = [
-    {
-        id: 'youtube-fullscreen',
-        title: 'How to make a YouTube video fullscreen',
-        url: 'https://www.youtube.com'
-    },
-    {
-        id: 'youtube-captions',
-        title: 'How to turn on YouTube captions',
-        url: 'https://www.youtube.com'
-    },
-    {
-        id: 'youtube-volumn-up',
-        title: 'How to volumn up YouTube video',
-        url: 'https://www.youtube.com'
-    },
-    {
-        id: 'youtube-mute',
-        title: 'How to mute a YouTube video',
-        url: 'https://www.youtube.com'
-    },
-    {
-        id: 'youtube-history',
-        title: 'How to see a YouTube video history',
-        url: 'https://www.youtube.com'
-    },
-    {
-        id: 'youtube-subscriptions',
-        title: 'How to see a YouTube subscriptions',
-        url: 'https://www.youtube.com'
-    },
-    {
-        id: 'amazon-orders',
-        title: 'How to see a Amazon orders',
-        url: 'https://www.amazon.com/'
-    },
-    {
-        id: 'amazon-search',
-        title: 'How to how to search on Amazon',
-        url: 'https://www.amazon.com/'
-    },
-    {
-        id: 'amazon-account',
-        title: 'How to see a Amazon account',
-        url: 'https://www.amazon.com/'
-    },
-    {
-        id: 'facebook-marketplace',
-        title: 'How to goto Facebook marketplace',
-        url: 'https://www.facebook.com/'
-    },
-]
-
-
 const Home = () => {
     useAccessibility();
+
+    // List of tasks from the back end. Starts empty until it loads.
+    const [tasks, setTasks] = useState([]);
+
+    // Get the task list from the back end once, when the page first shows
+    useEffect(() => {
+        api.get('/tasks')
+            .then((response) => setTasks(response.data))
+            .catch((error) => console.error('Could not load tasks', error));
+    }, []);
 
     // Moves user to the task webpage.
     function moveUser(task) {
@@ -80,9 +36,12 @@ const Home = () => {
                     </section>
 
                     <section className="home-tasks">
+                        {/* Show a message until the tasks load */}
+                        {tasks.length === 0 && <p>Loading tasks...</p>}
+
                         <ul className="task-list">
                             {/* Render the tasks as a list of links */}
-                            {TASKS.map((task) => (
+                            {tasks.map((task) => (
                                 <li key={task.id} className="task-item">
                                     <button className="btn btn-secondary" onClick={() => moveUser(task)}>
                                         {task.title}

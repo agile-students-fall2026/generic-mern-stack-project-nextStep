@@ -13,11 +13,16 @@ function ProfilePage() {
     const [showPassword, setShowPassword] = useState(false) //to show or hide password
     const [isDirty, setIsDirty] = useState(false) // tracks the user editing the profile
     const { auth, setAuth } = useContext(AuthContext)    //reading logged in users data
+    const [passwordForm, setPasswordForm] = useState({  //stores password inputs separately from the regular profile info
+        currentPassword: '',                            //allows users to update profile without needing password verification
+        newPassword: '',
+        confirmPassword: ''
+    })
     const navigate = useNavigate() //react navigation tool to move page to page
 
     useEffect(() => {   //grabbing profile from back-end route
         let ignore = false
-        fetch('http://localhost:3001/api/profile', {
+        fetch('/api/profile', {
             headers: {
                 'Authorization': `Bearer ${auth.accessToken}`
             }
@@ -32,7 +37,7 @@ function ProfilePage() {
             .then(user => {
                 if (!ignore) {
                     setSaved(user)
-                    setForm({ ...user, password: '' })
+                    setForm(user)
                 }
             })
             .catch(error => {
@@ -45,11 +50,51 @@ function ProfilePage() {
         }
     }, [auth?.accessToken])
 
+    //handles password change separately from the rest of the profile info
+    const handleChangePassword = async (e) => {
+        e.preventDefault()
+        const { currentPassword, newPassword, confirmPassword } = passwordForm
+        if (newPassword !== confirmPassword) {  //makes sure new password and confirmation match
+            alert("New password does not match")
+            return
+        }
+        try {
+            const response = await fetch(   //sends current and new passwotd to the back-end for verification
+                'http://localhost:3001/api/profile/change-password',
+                {
+                    method: "PUT",
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${auth.accessToken}`
+                    },
+                    body: JSON.stringify({
+                        currentPassword,
+                        newPassword
+                    })
+                }
+            )
+            const data = await response.json()
+            //display backend error if passwod change is rejected 
+            if (!response.ok) {
+                alert(data.error || "Password chnge failed")
+                return
+            }
+            alert("Password change succesfully!")
+            setPasswordForm({   //we clear inputs after a successful password change
+                currentPassword: '',
+                newPassword: '',
+                confirmPassword: ''
+            })
+        } catch (error) {
+            alert("Unable to change password")
+        }
+    }
+
     const handleSave = async e => {   //tracking save button appears
         e.preventDefault()
 
         try {
-            const response = await fetch('http://localhost:3001/api/profile', {
+            const response = await fetch('/api/profile', {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -59,8 +104,7 @@ function ProfilePage() {
                     username: form.username,
                     name: form.name,
                     email: form.email,
-                    age: form.age,
-                    ...(form.password ? { password: form.password } : {})
+                    age: form.age
                 })
 
             })
@@ -72,7 +116,7 @@ function ProfilePage() {
             const data = await response.json();
 
             setSaved(data.profile);
-            setForm({ ...data.profile, password: '' });
+            setForm(data.profile);
             setIsDirty(false);
 
             alert('Profile updated successfully!');
@@ -88,7 +132,7 @@ function ProfilePage() {
     const handleDelete = async () => {    //tracks is user attempts to delete profile
         if (window.confirm('Are you sure you want to Delete your profile?')) {
             try {
-                const response = await fetch('http://localhost:3001/api/profile', {
+                const response = await fetch('/api/profile', {
                     method: 'DELETE',
                     headers: {
                         'Authorization': `Bearer ${auth.accessToken}`
@@ -155,7 +199,7 @@ function ProfilePage() {
                     <h1 className="page-title">Profile</h1>
                 </header>
                 <p className="page-description">Update your personal information.</p>
-                <form className="profile-form" onSubmit={handleSave}>
+                <form className="profile-form" onSubmit={handleSave}>   {/*saves the perseonal info without changing account password */}
                     <label className="field">
                         <span className="field-label">Edit Username</span>
                         <input
@@ -196,7 +240,7 @@ function ProfilePage() {
                         />
                     </label>
 
-                    <label className="field">
+                    {/* <label className="field">
                         <span className="field-label">Change Password</span>
 
                         <div className="field-row">
@@ -222,7 +266,7 @@ function ProfilePage() {
                                 {showPassword ? "Hide" : "Show"}
                             </button>
                         </div>
-                    </label>
+                    </label> */}
 
                     {isDirty && (
                         <button type="submit" className="btn btn-primary">
@@ -231,6 +275,62 @@ function ProfilePage() {
                     )}
 
                 </form>
+                <section className="password-section">  {/*separate form for password changes after verifying current password */}
+                    <h2>Change Password</h2>
+                    <form className="profile-form" onSubmit={handleChangePassword}>
+                        <label className="field">
+                            <span className='field-label'>Current Password</span>
+                            <input
+                                className="form-input"
+                                type={showPassword ? "text" : "password"}
+                                value={passwordForm.currentPassword}
+                                onChange={e => setPasswordForm({
+                                    ...passwordForm,
+                                    currentPassword: e.target.value
+                                })}
+                                autoComplete="current-password"
+                                required
+                            />
+                        </label>
+                        <label className="field">
+                            <span className="field-label">New Password</span>
+                            <input
+                                className="form-input"
+                                type={showPassword ? "text" : "password"}
+                                value={passwordForm.newPassword}
+                                onChange={e => setPasswordForm({
+                                    ...passwordForm,
+                                    newPassword: e.target.value
+                                })}
+                                autoComplete="new-password"
+                                minLength={8}
+                                required
+                            />
+                        </label>
+                        <label className='field'>
+                            <span className='field-label'>Confirm New Password</span>
+                            <input
+                                className="form-input"
+                                type={showPassword ? "text" : "password"}
+                                value={passwordForm.confirmPassword}
+                                onChange={e => setPasswordForm({
+                                    ...passwordForm,
+                                    confirmPassword: e.target.value
+                                })}
+                                autoComplete="new-password"
+                                required
+                            />
+                        </label>
+                        <button type="button" className="link-btn" onClick={() => setShowPassword(!showPassword)}>
+                            {showPassword ? "Hide Passwords" : "Show Passwords"}
+                        </button>
+                        <button type="submit" className="btn btn-primary">
+                            Update Password
+                        </button>
+                    </form>
+
+
+                </section>
                 {/*//delete button*/}
                 <button
                     type="button"

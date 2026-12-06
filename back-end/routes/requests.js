@@ -5,19 +5,20 @@ import Request from '../db-models/Request.js';
 const router = express.Router();
 
 // Same secret auth.js uses to sign tokens.
-const getJwtSecret = () => process.env.JWT_SECRET ?? 'development-only-secret-change-before-deploy';
+const jwtSecret = process.env.JWT_SECRET ?? 'development-only-secret-change-before-deploy';
 
-// Reads the token and returns the user's id.
-function getUserId(req) {
-  const authorization = (req.get("authorization") ?? "").match(/^Bearer ([^\s]+)$/i);
-  if (!authorization) {
-    return null;
-  }
+// Every request is stored in this variable. 
+const requests = []
 
-  try {
-    const payload = jwt.verify(authorization[1], getJwtSecret());
-    if (!payload || typeof payload !== "object" || typeof payload.sub !== "string") {
-      return null;
+// Reads token and returns user's id
+function getUserId(req){
+  const header = req.get("authorization") ?? "";
+  const token = header.replace("Bearer ", "");
+    try{
+        const payload = jwt.verify(token, jwtSecret);
+        return payload.sub;
+      }catch (err){
+        return null;
     }
     return payload.sub;
   } catch (error) {

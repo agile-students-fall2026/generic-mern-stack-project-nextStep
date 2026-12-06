@@ -1,29 +1,46 @@
-# Project Repository
+# nextStep
 
-##nextStep
+## About
 
-nextStep is an app that helps elderly people navigate their phones whenever they get stuck. Apps change constantly and menus, buttons and gestures move around with every update. nextstep notices when a user is struggling and visually points them to the exact thing they need to tap. 
+nextStep is a web app that helps older adults learn how to do everyday things on popular websites, like YouTube, Amazon, and Facebook. Apps change all the time and buttons move around with every update, which makes simple tasks frustrating.
 
-For example, if someone can't figure out how to make a Youtube video full screen, nextStep highlihgts the full-screen button so they can finish the task themselves. 
+nextStep gives short, step-by-step guides. The user picks a task, like "How to mute a YouTube video", and sees one step at a time. They click to move to the next step, so they never get overwhelmed.
 
-nextStep works somewhat like a browser extension. It will use AI to detect when a use has been stuck on a screen for too long, then offers help right on that screen. Over time it learns from each users's history, so its guidance gets more personal and more accurate for the apps that person actually uses. 
+If a guide they need is missing, they can request a new how-to. They can see all their past requests and their status in **My Requests**. Some guides are for everyone, and some are made just for the person who asked for them.
 
-##The Product Vision Statement 
-This app is for older adults who struggle to keep up with constantly changing apps and phone intercase. nextStep is an AI-powered on-screen assistant that detects when they're stuck and highlight exactly what to tap next. Unlike video tutorials, help-center articles or asking a family member for help, nextStep gives real time in-context guidance that learns from each users's habits, so they can stay. independent and confident with their devices. 
+The app is built for older users, so it has accessibility settings for bigger text, dark mode, and low contrast.
 
-##Project History 
-nextStep was inspired from previous experiences with watching older folk struggle to keep up with the ever-changing landscapes of apps. Features moves, buttons were redesigned, and simple tasks became frustrating. We realize that many older adults dont need a ful lesson, just a nudge towards the next step. That idea grew into nextStep. 
+## Product Vision Statement
 
-##Core team 
-* Jasmin Contreras - github -> jsc9859
-* Solomon Kim - github -> Solirss
-* Nalin - Github -> NalNar
-* Hanson - Github -> Hansonhzh
+nextStep is for older adults who struggle to keep up with changing apps and websites. It gives simple, one-step-at-a-time guides and lets users ask for the help they need. Unlike long videos or help-center articles, nextStep keeps every step short and clear, so users can stay independent and confident online.
 
-Link to contribution
-https://github.com/agile-students-fall2026/generic-mern-stack-project-nextStep/blob/master/CONTRIBUTING.md
+## Features
 
-## Signup and login backend
+* Sign up and log in
+* Home page with a list of how-to guides
+* Step-by-step guide pages
+* Request a new how-to
+* My Requests page that shows your past requests
+* Profile page
+* Accessibility settings (text size, dark mode, low contrast)
+* Chrome extension prototype that highlights the button to click on YouTube (in `extension/`)
+
+## Project History
+
+nextStep started from watching older family members struggle with apps that kept changing. Features moved, buttons were redesigned, and simple tasks became hard. We realized many older adults don't need a full lesson, just a nudge toward the next step.
+
+Our first idea was an AI assistant that would notice when someone was stuck. We changed it to a library of simple guides that users can browse and request, because it is easier to use and easier to build well in one semester.
+
+## Core Team
+
+* Jasmin Contreras - [jsc9859](https://github.com/jsc9859)
+* Solomon Kim - [Solirss](https://github.com/Solirss)
+* Nalin - [NalNar](https://github.com/NalNar)
+
+See our [Contribution guidelines](./CONTRIBUTING.md) for team norms and our git workflow.
+
+
+## How to Run the Project
 
 The React signup and login forms call the Express authentication API. To run
 the connected app locally, start each process in a separate terminal:
@@ -39,3 +56,16 @@ The backend uses fake in-memory users, which reset when the backend restarts.
 See [back-end/readme.txt](./back-end/readme.txt) for endpoint details and
 references to the [Express routing guide](https://expressjs.com/en/guide/routing.html)
 and [JWT introduction](https://jwt.io/introduction).
+
+## Running the tests
+
+The back-end has unit tests written with mocha and chai. c8 measures code coverage.
+You do not need to start the server first, because the tests start their own copy.
+
+1. Go to the back-end folder: `cd back-end`
+2. Install packages (first time only): `npm install`
+3. Run all tests: `npm test`
+4. See code coverage: `npm run coverage`
+
+Test files are in `back-end/test/`.
+

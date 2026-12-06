@@ -29,8 +29,6 @@ function App() {
           <Route path="/task/:taskId" element={<TaskPage />} />
           <Route path="/request" element={<RequestPage />} />
           <Route path ="/menu" element = {<Menu/>} />
-          <Route path="/request-history" element={<RequestHistoryPage />} />
-\
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </AuthProvider>
