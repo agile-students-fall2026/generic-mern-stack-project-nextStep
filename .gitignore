@@ -113,6 +113,8 @@ typings/
 
 # dotenv environment variables file
 .env
+# Ignore local files that may contain database credentials.
+**/*-credentials.env
 
 # next.js build output
 .next

@@ -8,9 +8,12 @@ The Express API implements:
   Leave the password field blank to keep the current password; new passwords
   must be at least 8 characters and are stored as bcrypt hashes.
 
-Users are stored in a fake in-memory collection for development, passwords
-are hashed with bcrypt, and successful logins return a short-lived JWT in
-`accessToken`. Accounts disappear whenever the backend restarts.
+User accounts are stored in MongoDB using `db-models/User.js`. Passwords are
+hashed with bcrypt, and successful logins return a short-lived JWT in
+`accessToken`.
+
+Requests submitted to `/api/requests` are saved in MongoDB using the schema in
+`db-models/Request.js`.
 
 ### Run the demo
 
@@ -24,16 +27,19 @@ npm run dev
 Set `PORT=3001` when starting the API if another local service is already using
 port 3000. The Vite development server proxies `/api` requests to
 `http://localhost:3001`.
+Set `DSN` in `back-end/.env` to your MongoDB connection string, for example
+`mongodb://127.0.0.1:27017/nextstep`. The server connects to MongoDB before
+accepting requests.
 For production, set a private `JWT_SECRET` of at least 32 bytes; never commit
 secrets.
 
 ### Run authentication tests
 
-After installing the backend dependencies, run the signup and sign-in tests from
-`back-end/` with:
+The authentication tests need a separate MongoDB database. Set `TEST_DSN` to
+that test database's connection string, then run from `back-end/`:
 
 ```sh
-npx --yes mocha@11 test/auth.test.js
+TEST_DSN=mongodb://127.0.0.1:27017/nextstep_test npx --yes mocha@11 test/auth.test.js
 ```
 
 ### Reference tutorial and documentation

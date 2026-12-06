@@ -1,5 +1,6 @@
 import express from 'express';
 import jwt from 'jsonwebtoken';
+import Request from '../db-models/Request.js';
 
 const router = express.Router();
 
@@ -19,40 +20,56 @@ function getUserId(req){
       }catch (err){
         return null;
     }
+    return payload.sub;
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError) {
+      return null;
+    }
+    throw error;
+  }
 }
 
-// GET /api/requests: only the logged-in user's requests
-router.get("/", (req, res) => {
-    const userId = getUserId(req);
-    if (!userId) {
-      return res.status(401).json({ message: "Please log in first." });
-    }
-  
-    const myRequests = requests.filter((request) => request.userId === userId);
-    return res.json(myRequests);
+function toResponse(request) {
+  // Keep the API's id field instead of exposing MongoDB's _id field.
+  return {
+    id: request._id.toString(),
+    userId: request.userId,
+    text: request.text,
+    date: request.date.toLocaleDateString(),
+    status: request.status,
+  };
+}
+
+// GET /api/requests: only the logged-in user's requests.
+router.get("/", async (req, res) => {
+  const userId = getUserId(req);
+  if (!userId) {
+    return res.status(401).json({ message: "Please log in first." });
+  }
+
+  const myRequests = await Request.find({ userId }).sort({ createdAt: -1 });
+  return res.json(myRequests.map(toResponse));
+});
+
+// POST /api/requests: save a new request for the logged-in user.
+router.post("/", async (req, res) => {
+  const userId = getUserId(req);
+  if (!userId) {
+    return res.status(401).json({ message: "Please log in first." });
+  }
+
+  const text = req.body?.text;
+  if (typeof text !== "string" || text.trim() === "") {
+    return res.status(400).json({ message: "Request text is required." });
+  }
+
+  // Save the request with the authenticated user's ID.
+  const newRequest = await Request.create({
+    userId,
+    text: text.trim(),
   });
 
-  // POST /api/requests: save a new request for the logged-in user
-router.post("/", (req, res) => {
-    const userId = getUserId(req);
-    if (!userId) {
-      return res.status(401).json({ message: "Please log in first." });
-    }
-  
-    const text = req.body?.text;
-    if (!text || text.trim() === "") {
-      return res.status(400).json({ message: "Request text is required." });
-    }
-    const newRequest = {
-        id: requests.length + 1,
-        userId: userId,
-        text: text.trim(),
-        date: new Date().toLocaleDateString(),
-        status: "Pending",
-      };
-      requests.push(newRequest);
-    
-      return res.status(201).json(newRequest);
-    });
-    
-    export default router;
+  return res.status(201).json(toResponse(newRequest));
+});
+
+export default router;
