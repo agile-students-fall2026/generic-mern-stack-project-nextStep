@@ -5,7 +5,7 @@ import api from './api';
 import useAccessibility from './useAccessibility';
 import './css/pages.css';
 
-const emptyGuide = { title: '', url: '', steps: [''] };
+const emptyGuide = { title: '', url: '', steps: [{ text: '', image: '', link: '' }] };
 
 export default function AdminPage() {
     useAccessibility();
@@ -53,10 +53,12 @@ export default function AdminPage() {
         setMessage('');
     }
 
-    function updateStep(index, text) {
+    function updateStep(index, field, value) {
         setGuide((current) => ({
             ...current,
-            steps: current.steps.map((step, stepIndex) => stepIndex === index ? text : step),
+            steps: current.steps.map((step, stepIndex) =>
+                stepIndex === index ? { ...step, [field]: value } : step,
+            ),
         }));
     }
 
@@ -74,7 +76,7 @@ export default function AdminPage() {
                 {
                     title: guide.title,
                     url: guide.url,
-                    steps: guide.steps.map((text) => ({ text })),
+                    steps: guide.steps,
                 },
                 { headers: { Authorization: `Bearer ${auth.accessToken}` } },
             );
@@ -163,9 +165,31 @@ export default function AdminPage() {
                                             className="request-textarea"
                                             required
                                             maxLength={1000}
-                                            value={step}
-                                            onChange={(event) => updateStep(index, event.target.value)}
+                                            value={step.text}
+                                            onChange={(event) => updateStep(index, 'text', event.target.value)}
                                         />
+                                        <label className="field" htmlFor={`admin-step-image-${index}`}>
+                                            Image URL (optional)
+                                            <input
+                                                id={`admin-step-image-${index}`}
+                                                className="form-input"
+                                                type="url"
+                                                maxLength={2048}
+                                                value={step.image}
+                                                onChange={(event) => updateStep(index, 'image', event.target.value)}
+                                            />
+                                        </label>
+                                        <label className="field" htmlFor={`admin-step-link-${index}`}>
+                                            Link (optional)
+                                            <input
+                                                id={`admin-step-link-${index}`}
+                                                className="form-input"
+                                                type="url"
+                                                maxLength={2048}
+                                                value={step.link}
+                                                onChange={(event) => updateStep(index, 'link', event.target.value)}
+                                            />
+                                        </label>
                                         {guide.steps.length > 1 && (
                                             <button
                                                 className="btn btn-secondary"
@@ -184,7 +208,10 @@ export default function AdminPage() {
                                     <button
                                         className="btn btn-secondary"
                                         type="button"
-                                        onClick={() => setGuide({ ...guide, steps: [...guide.steps, ''] })}
+                                        onClick={() => setGuide({
+                                            ...guide,
+                                            steps: [...guide.steps, { text: '', image: '', link: '' }],
+                                        })}
                                     >
                                         Add a step
                                     </button>

@@ -109,6 +109,16 @@ const TaskPage = () => {
                     <img className='step-image' src={steps[current].image} alt={`Illustration for step ${current + 1}`} />
                 )}
                 <p>{steps[current].text}</p>
+                {steps[current].link && (
+                    <a
+                        href={steps[current].link}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        Open related link
+                    </a>
+                )}
             </div>
             <p>{current + 1} of {steps.length}</p>
         </div>

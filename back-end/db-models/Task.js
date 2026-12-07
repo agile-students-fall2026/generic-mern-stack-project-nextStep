@@ -28,6 +28,10 @@ const taskSchema = new mongoose.Schema({
         image: {
             type: String,
             default: ''
+        },
+        link: {
+            type: String,
+            default: ''
         }
     }]
 })
