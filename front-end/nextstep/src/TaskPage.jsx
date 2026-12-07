@@ -101,7 +101,9 @@ const TaskPage = () => {
             </button>
 
             <div className='step-screen' onClick={nextStep}>
-                <img className='step-image' scr={steps[current].image} alt={`Step ${current + 1}: $(steps[current].text`} />
+                {steps[current].image && (
+                    <img className='step-image' src={steps[current].image} alt={`Illustration for step ${current + 1}`} />
+                )}
                 <p>{steps[current].text}</p>
             </div>
             <p>{current + 1} of {steps.length}</p>

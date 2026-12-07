@@ -6,7 +6,7 @@ import { useContext } from 'react'
 
 function SettingsPage() {
     const navigate = useNavigate()
-    const { setAuth } = useContext(AuthContext)
+    const { auth, setAuth } = useContext(AuthContext)
     const handleLogout = () => {
         setAuth({})
         document.documentElement.style.fontSize = '100%'
@@ -29,6 +29,11 @@ function SettingsPage() {
                         Accessibility
                     </button>
                     <button className="btn btn-secondary" type="button" onClick={() => navigate('/request-history')}>My Requests</button>
+                    {auth.roles?.includes('admin') && (
+                        <button className="btn btn-secondary" type="button" onClick={() => navigate('/admin')}>
+                            Admin requests
+                        </button>
+                    )}
 
                     <button className="btn btn-secondary" type="button" onClick={handleLogout}>Log Out</button>
 

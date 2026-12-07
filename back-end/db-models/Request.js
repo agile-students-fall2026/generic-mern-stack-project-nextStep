@@ -21,6 +21,11 @@ const requestSchema = new mongoose.Schema(
       type: String,
       default: "Pending",
     },
+    // Connects a completed request to the guide created in response.
+    taskId: {
+      type: String,
+      default: null,
+    },
   },
   { timestamps: true },
 );
