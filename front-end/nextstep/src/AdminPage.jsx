@@ -20,7 +20,7 @@ export default function AdminPage() {
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
 
-    // Only load the full request queue for an admin; the API also enforces this role.
+    // Load the full request queue only for an admin; the API also enforces this role.
     useEffect(() => {
         if (!isAdmin) {
             return;
@@ -68,7 +68,7 @@ export default function AdminPage() {
         setError('');
         setMessage('');
         try {
-            // The API saves the guide and completes this request in one workflow.
+            // The API assigns this guide to the requesting user and completes the request.
             const response = await api.post(
                 `/requests/${selectedRequest.id}/answer`,
                 {
@@ -98,7 +98,7 @@ export default function AdminPage() {
                 </button>
                 <header className="page-header">
                     <h1 className="page-title">Admin requests</h1>
-                    <p className="page-description">Review requests and publish step-by-step guides.</p>
+                    <p className="page-description">Review requests and publish private step-by-step guides.</p>
                 </header>
 
                 {error && <p className="admin-error" role="alert">{error}</p>}
@@ -113,7 +113,7 @@ export default function AdminPage() {
                             <p>Submitted: {request.date}</p>
                             <p>Status: {request.status}</p>
                             {request.taskId ? (
-                                <Link to={`/task/${request.taskId}`}>View published guide</Link>
+                                <Link to={`/task/${request.taskId}`}>View private guide</Link>
                             ) : (
                                 <button
                                     className="btn btn-primary"
@@ -191,7 +191,7 @@ export default function AdminPage() {
                                 )}
                             </fieldset>
                             <button className="btn btn-primary" type="submit" disabled={saving}>
-                                {saving ? 'Publishing...' : 'Publish guide and complete request'}
+                                {saving ? 'Publishing...' : 'Publish private guide'}
                             </button>
                             <button
                                 className="btn btn-secondary"

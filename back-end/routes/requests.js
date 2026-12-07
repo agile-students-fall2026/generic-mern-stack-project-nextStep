@@ -9,7 +9,6 @@ const router = express.Router();
 
 // Same secret auth.js uses to sign tokens.
 const getJwtSecret = () => process.env.JWT_SECRET ?? 'development-only-secret-change-before-deploy';
-
 // Reads token and returns user's id
 function getUserId(req) {
   const authorization = (req.get("authorization") ?? "").match(/^Bearer ([^\s]+)$/i);
@@ -158,7 +157,7 @@ router.post("/:requestId/answer", async (req, res) => {
       taskId,
       title: req.body.title.trim(),
       url: req.body.url.trim(),
-      requestedBy: "general",
+      requestedBy: request.userId,
       steps: req.body.steps.map((step) => ({ text: step.text.trim() })),
     });
   } catch (error) {
@@ -174,7 +173,7 @@ router.post("/:requestId/answer", async (req, res) => {
     updatedRequest = await Request.findOneAndUpdate(
       { _id: request._id, status: "Pending", taskId: null },
       { status: "Completed", taskId },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
   } catch (error) {
     await task.deleteOne();

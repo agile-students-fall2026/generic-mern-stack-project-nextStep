@@ -38,7 +38,7 @@ const RequestHistoryPage = () => {
                             <p>{request.text}</p>
                             <p>Sent: {request.date}</p>
                             <p>Status: {request.status}</p>
-                            {request.taskId && <p><Link to={`/task/${request.taskId}`}>View guide</Link></p>}
+                            {request.taskId && <p><Link to={`/task/${request.taskId}`}>View your guide</Link></p>}
                         </li>
                     ))}
                 </ul>
