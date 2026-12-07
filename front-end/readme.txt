@@ -1,4 +1,5 @@
-The front-end of your project will live in this directory by the end of Sprint 1.
+This directory contains the NextStep React frontend.
 
-If using a setup tool such as Vite or create-react-app to begin the front-end, you may want to delete this directory and then have create-react-app recreate it for you.
+Run `npm install` once, then `npm run dev` to start the Vite development server.
+Run `npm run lint` to check the frontend or `npm run build` to create a production build.
 
