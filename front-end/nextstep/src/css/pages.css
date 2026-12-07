@@ -199,6 +199,53 @@ body {
     resize: vertical;
 }
 
+.admin-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.admin-request-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-request-card,
+.admin-guide-form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background-color: #ffffff;
+    border: 2px solid #c7d0df;
+}
+
+.admin-request-card p,
+.admin-guide-form-section p {
+    margin: 0;
+}
+
+.admin-guide-form,
+.admin-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.admin-steps {
+    margin: 0;
+    padding: 16px;
+    border: 2px solid #b8c9e0;
+}
+
+.admin-error {
+    color: #b42318;
+}
+
 /* back button */
 .back-button {
     align-self: flex-start;
@@ -416,7 +463,16 @@ body.dark-mode button {
 }
 
 body.dark-mode .accessibility-option,
-body.dark-mode .menu-link .btn-secondary {
+body.dark-mode .menu-link .btn-secondary,
+body.dark-mode .admin-request-card,
+body.dark-mode .admin-guide-form-section {
+    background-color: #333333;
+    color: #ffffff;
+    border-color: #888888;
+}
+
+body.dark-mode .admin-guide-form input,
+body.dark-mode .admin-guide-form textarea {
     background-color: #333333;
     color: #ffffff;
     border-color: #888888;
@@ -473,6 +529,10 @@ body.dark-mode.low-contrast input,
 body.dark-mode.low-contrast select,
 body.dark-mode.low-contrast button,
 body.dark-mode.low-contrast .profile-form .form-input,
+body.dark-mode.low-contrast .admin-request-card,
+body.dark-mode.low-contrast .admin-guide-form-section,
+body.dark-mode.low-contrast .admin-guide-form input,
+body.dark-mode.low-contrast .admin-guide-form textarea,
 body.dark-mode.low-contrast .menu-link .btn-secondary {
     background-color: #444;
     color: #cccccc;

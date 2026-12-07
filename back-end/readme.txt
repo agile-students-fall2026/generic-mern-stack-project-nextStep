@@ -33,6 +33,22 @@ accepting requests.
 For production, set a private `JWT_SECRET` of at least 32 bytes; never commit
 secrets.
 
+### Admin request panel
+
+Sign in to an existing account after promoting it to an admin in MongoDB:
+
+```js
+db.users.updateOne(
+  { username: "your-username" },
+  { $addToSet: { roles: "admin" } }
+)
+```
+
+Sign out and back in after changing the role so the new token includes it.
+Admins can open **Admin requests** from Settings, review submitted requests,
+and publish a step-by-step guide in response. Publishing a guide marks that
+request as completed and makes the guide available to all users.
+
 ### Run authentication tests
 
 The authentication tests need a separate MongoDB database. Set `TEST_DSN` to

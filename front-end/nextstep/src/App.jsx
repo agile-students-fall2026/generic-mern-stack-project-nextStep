@@ -11,6 +11,7 @@ import { AuthProvider } from './assets/AuthProvider'
 import TaskPage from './TaskPage'
 import RequestPage from './requestpage'
 import RequestHistoryPage from './RequestHistoryPage'
+import AdminPage from './AdminPage'
 
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
           <Route path="/accessibility" element={<AccessibilityPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/request-history" element={<RequestHistoryPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="/task/:taskId" element={<TaskPage />} />
           <Route path="/request" element={<RequestPage />} />
           <Route path ="/menu" element = {<Menu/>} />

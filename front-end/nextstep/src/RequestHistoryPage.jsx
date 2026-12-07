@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useAccessibility from './useAccessibility';
 import AuthContext from './assets/AuthProvider';
 import api from './api';
@@ -38,6 +38,7 @@ const RequestHistoryPage = () => {
                             <p>{request.text}</p>
                             <p>Sent: {request.date}</p>
                             <p>Status: {request.status}</p>
+                            {request.taskId && <p><Link to={`/task/${request.taskId}`}>View guide</Link></p>}
                         </li>
                     ))}
                 </ul>
