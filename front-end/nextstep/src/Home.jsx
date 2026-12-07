@@ -1,21 +1,25 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom'
 import api from './api';
 import useAccessibility from './useAccessibility';
 import './css/pages.css'
+import AuthContext from './assets/AuthProvider';
 
 const Home = () => {
     useAccessibility();
+    const { auth } = useContext(AuthContext);
 
     // List of tasks from the back end. Starts empty until it loads.
     const [tasks, setTasks] = useState([]);
 
     // Get the task list from the back end once, when the page first shows
     useEffect(() => {
-        api.get('/tasks')
+        api.get('/tasks', {
+            headers: auth.accessToken ? { Authorization: `Bearer ${auth.accessToken}` } : {},
+        })
             .then((response) => setTasks(response.data))
             .catch((error) => console.error('Could not load tasks', error));
-    }, []);
+    }, [auth.accessToken]);
 
     // Moves user to the task webpage.
     function moveUser(task) {

@@ -1,12 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import api from './api';
 import { useParams, useNavigate } from 'react-router-dom';
 import useAccessibility from './useAccessibility';
 import './css/pages.css';
+import AuthContext from './assets/AuthProvider';
 
 // Shows one step at a time for the task the user picked. Clicking the box moves on.
 const TaskPage = () => {
     useAccessibility();
+    const { auth } = useContext(AuthContext);
     const navigate = useNavigate();
     // Reads the id out of the URL /task/youtube-fullscreen
     const { taskId } = useParams();
@@ -36,7 +38,9 @@ const TaskPage = () => {
         setTitle('')
         setCurrent(0)
         //request the selected guide by user to backend
-        api.get(`/tasks/${taskId}`).then((response) => {
+        api.get(`/tasks/${taskId}`, {
+            headers: auth.accessToken ? { Authorization: `Bearer ${auth.accessToken}` } : {},
+        }).then((response) => {
             if (ignore) return
             setTitle(response.data.title)   //storing the guide title and instructions 
             setSteps(response.data.steps ?? [])
@@ -54,7 +58,7 @@ const TaskPage = () => {
         return () => {
             ignore = true
         }
-    }, [taskId])
+    }, [taskId, auth.accessToken])
 
 
 

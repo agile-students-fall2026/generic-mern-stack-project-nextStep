@@ -58,6 +58,22 @@ that test database's connection string, then run from `back-end/`:
 TEST_DSN=mongodb://127.0.0.1:27017/nextstep_test npx --yes mocha@11 test/auth.test.js
 ```
 
+### Requested guide privacy
+
+Guides created to answer a request are private to the user who submitted it.
+Admins can review all requests and access all guides. Existing general guides
+remain visible to everyone. To grant an existing account admin access, update
+its `roles` array in the app's MongoDB database:
+
+```js
+db.users.updateOne(
+  { username: "your-username" },
+  { $addToSet: { roles: "admin" } }
+)
+```
+
+Sign out and back in after changing the role.
+
 ### Reference tutorial and documentation
 
 - [Express routing](https://expressjs.com/en/guide/routing.html)
