@@ -106,7 +106,7 @@ const TaskPage = () => {
 
             <div className='step-screen' onClick={nextStep}>
                 {steps[current].image && (
-                    <img className='step-image' src={steps[current].image} alt={`Illustration for step ${current + 1}`} />
+                    <img className='step-image' src={`http://localhost:3001${steps[current].image}`} alt={`Illustration for step ${current + 1}`} />
                 )}
                 <p>{steps[current].text}</p>
             </div>
