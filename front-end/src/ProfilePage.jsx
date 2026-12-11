@@ -60,8 +60,7 @@ function ProfilePage() {
         }
         try {
             const response = await fetch(   //sends current and new passwotd to the back-end for verification
-                'http://localhost:3001/api/profile/change-password',
-                {
+                    '/api/profile/change-password',                {
                     method: "PUT",
                     headers: {
                         'Content-Type': 'application/json',
