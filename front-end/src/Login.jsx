@@ -86,6 +86,9 @@ const Login = () => {
                         <button className="btn btn-primary" type="submit">Sign In</button>
                     </form>
                     <p>
+                        <Link className="auth-link" to="/forgotPassword">Forgot Password?</Link>
+                    </p>
+                    <p>
                         Need an Account?<br />
                         <span className="line">
                             <Link className="auth-link" to="/signup">Sign Up</Link>
