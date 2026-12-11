@@ -83,11 +83,27 @@ function isValidGuide(body) {
     return false;
   }
 
+  const isOptionalHttpUrl = (value) => {
+    if (value === undefined || value === "") {
+      return true;
+    }
+    if (typeof value !== "string" || value.length > 2048) {
+      return false;
+    }
+    try {
+      return ["http:", "https:"].includes(new URL(value).protocol);
+    } catch {
+      return false;
+    }
+  };
+
   return body.steps.every(
     (step) =>
       typeof step?.text === "string" &&
       step.text.trim().length > 0 &&
-      step.text.trim().length <= 1000,
+      step.text.trim().length <= 1000 &&
+      isOptionalHttpUrl(step.image) &&
+      isOptionalHttpUrl(step.link),
   );
 }
 
@@ -158,7 +174,11 @@ router.post("/:requestId/answer", async (req, res) => {
       title: req.body.title.trim(),
       url: req.body.url.trim(),
       requestedBy: request.userId,
-      steps: req.body.steps.map((step) => ({ text: step.text.trim() })),
+      steps: req.body.steps.map((step) => ({
+        text: step.text.trim(),
+        image: step.image?.trim() ?? "",
+        link: step.link?.trim() ?? "",
+      })),
     });
   } catch (error) {
     if (error?.code === 11000) {

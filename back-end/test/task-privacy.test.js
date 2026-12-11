@@ -106,7 +106,11 @@ describe("Private requested guides", function () {
       body: JSON.stringify({
         title: "Private answer",
         url: "https://example.com/help",
-        steps: [{ text: "Follow this private step." }],
+        steps: [{
+          text: "Follow this private step.",
+          image: "https://example.com/guide-step.png",
+          link: "https://example.com/reference",
+        }],
       }),
     });
     const data = await response.json();
@@ -117,6 +121,15 @@ describe("Private requested guides", function () {
     privateTaskId = data.task.taskId;
     const savedTask = await Task.findOne({ taskId: data.task.taskId });
     expect(savedTask.requestedBy).to.equal(owner.id);
+    expect(savedTask.steps[0].image).to.equal("https://example.com/guide-step.png");
+    expect(savedTask.steps[0].link).to.equal("https://example.com/reference");
+
+    const guideResponse = await fetch(`${baseUrl}/tasks/${data.task.taskId}`, {
+      headers: authHeaders(tokens.owner),
+    });
+    const guide = await guideResponse.json();
+    expect(guide.steps[0].image).to.equal("https://example.com/guide-step.png");
+    expect(guide.steps[0].link).to.equal("https://example.com/reference");
   });
 
   it("lists a private guide to its requester but not another user", async function () {

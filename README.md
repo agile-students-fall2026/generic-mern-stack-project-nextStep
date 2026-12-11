@@ -47,7 +47,7 @@ the connected app locally, start each process in a separate terminal:
 
 1. In `back-end/`, run `npm install` once, then `PORT=3001 npm run dev` (API on
    port 3001; override the existing `PORT` setting if needed).
-2. In `front-end/nextstep/`, run `npm install` once, then `npm run dev` (React on
+2. In `front-end/`, run `npm install` once, then `npm run dev` (React on
    port 5173). Vite proxies `/api` calls to the backend. If the API uses a
    different port, set `VITE_API_PROXY_TARGET` to its base URL before starting
    Vite (for example `http://localhost:3002`).
