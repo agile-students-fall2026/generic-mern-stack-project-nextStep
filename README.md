@@ -18,12 +18,12 @@ nextStep is for older adults who struggle to keep up with changing apps and webs
 
 * Sign up and log in
 * Home page with a list of how-to guides
-* Step-by-step guide pages
+* Step-by-step guide pages with pictures
 * Request a new how-to
-* My Requests page that shows your past requests
+* My Requests page that shows your past requests and private guides made for you
+* Admin page where admins review requests and publish guides
 * Profile page
 * Accessibility settings (text size, dark mode, low contrast)
-* Chrome extension prototype that highlights the button to click on YouTube (in `extension/`)
 
 ## Project History
 
@@ -40,32 +40,34 @@ Our first idea was an AI assistant that would notice when someone was stuck. We 
 See our [Contribution guidelines](./CONTRIBUTING.md) for team norms and our git workflow.
 
 
+## Setting Up the .env File
+
+The back-end stores its data in MongoDB Atlas. The database login is secret, so it is kept in a `.env` file that is **not** in this repository.
+
+1. Get the `.env` file from our team's messenger channel. It has been shared there with the course admins.
+2. Put it in the `back-end/` folder, so the path is `back-end/.env`.
+
+Never commit `.env`. It is already listed in `back-end/.gitignore`.
+
 ## How to Run the Project
 
-The React signup and login forms call the Express authentication API. To run
-the connected app locally, start each process in a separate terminal:
+Start the back-end and the front-end in two separate terminals.
 
-1. In `back-end/`, run `npm install` once, then `PORT=3001 npm run dev` (API on
-   port 3001; override the existing `PORT` setting if needed).
-2. In `front-end/`, run `npm install` once, then `npm run dev` (React on
-   port 5173). Vite proxies `/api` calls to the backend. If the API uses a
-   different port, set `VITE_API_PROXY_TARGET` to its base URL before starting
-   Vite (for example `http://localhost:3002`).
+1. Back-end: go to `back-end/`, run `npm install` once, then `npm run dev`. The API runs on port 3001, and you should see `Connected to MongoDB`.
+2. Front-end: go to `front-end/`, run `npm install` once, then `npm run dev`. Open the link it prints (usually http://localhost:5173). Vite sends all `/api` calls to the back-end. If the API uses a different port, set `VITE_API_PROXY_TARGET` to its address before starting Vite (for example `http://localhost:3002`).
 
-The backend uses fake in-memory users, which reset when the backend restarts.
-See [back-end/readme.txt](./back-end/readme.txt) for endpoint details and
-references to the [Express routing guide](https://expressjs.com/en/guide/routing.html)
-and [JWT introduction](https://jwt.io/introduction).
+See [back-end/readme.txt](./back-end/readme.txt) for endpoint details 
 
-## Running the tests
+## Running the Tests
 
 The back-end has unit tests written with mocha and chai. c8 measures code coverage.
 You do not need to start the server first, because the tests start their own copy.
+The tests use the `TEST_DSN` database, so make sure your `.env` file is set up first.
 
 1. Go to the back-end folder: `cd back-end`
 2. Install packages (first time only): `npm install`
 3. Run all tests: `npm test`
 4. See code coverage: `npm run coverage`
 
-Test files are in `back-end/test/`.
+Test files are in `back-end/test/`. `test/setup.js` connects to the test database once before all tests and disconnects at the end.
 

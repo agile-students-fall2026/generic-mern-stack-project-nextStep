@@ -3,7 +3,6 @@ import { randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import app from "../server.js";
-import { connectToDatabase } from "../db.mjs";
 import Request from "../db-models/Request.js";
 import Task from "../db-models/Task.js";
 import User from "../db-models/User.js";
@@ -25,10 +24,6 @@ describe("Private requested guides", function () {
   }
 
   before(async function () {
-    if (!process.env.TEST_DSN) {
-      throw new Error("TEST_DSN must point to a dedicated test database.");
-    }
-    await connectToDatabase(process.env.TEST_DSN);
 
     const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
     [owner, otherUser, admin] = await User.create([
@@ -92,7 +87,6 @@ describe("Private requested guides", function () {
         await Task.deleteOne({ taskId: publicTask.taskId });
         await User.deleteMany({ _id: { $in: [owner._id, otherUser._id, admin._id] } });
       }
-      await mongoose.disconnect();
     }
   });
 

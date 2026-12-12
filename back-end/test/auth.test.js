@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import app from "../server.js";
-import { connectToDatabase } from "../db.mjs";
 import User from "../db-models/User.js";
 
 describe("authentication API", function () {
@@ -18,30 +17,21 @@ describe("authentication API", function () {
     });
   }
 
-  function updatePassword(accessToken, password) {
-    return fetch(baseUrl.replace("/api/auth", "/api/profile"), {
+  function updatePassword(accessToken, newPassword) {
+    return fetch(baseUrl.replace("/api/auth", "/api/profile/change-password"), {
       method: "PUT",
       headers: {
         "content-type": "application/json",
         authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify({
-        username: account.username,
-        name: account.name,
-        email: account.email,
-        age: account.age,
-        password,
+        currentPassword: account.password,
+        newPassword,
       }),
     });
   }
 
   before(async function () {
-    if (!process.env.TEST_DSN) {
-      throw new Error("TEST_DSN must point to a dedicated test database.");
-    }
-    // Keep test accounts separate from real app accounts.
-    await connectToDatabase(process.env.TEST_DSN);
-
     server = app.listen(0);
     await new Promise((resolve, reject) => {
       server.once("listening", resolve);
@@ -70,7 +60,6 @@ describe("authentication API", function () {
         // Remove the test account after the tests finish.
         await User.deleteOne({ email: account.email });
       }
-      await mongoose.disconnect();
     }
   });
 
@@ -140,7 +129,7 @@ describe("authentication API", function () {
     const response = await updatePassword(accessToken, "short");
 
     assert.equal(response.status, 400);
-    assert.equal((await response.json()).error, "Please input valid information");
+    assert.equal((await response.json()).error, "Invalid Password");
     assert.equal((await signIn()).status, 200);
   });
 
@@ -152,8 +141,7 @@ describe("authentication API", function () {
 
     assert.equal(updateResponse.status, 200);
     const updateBody = await updateResponse.json();
-    assert.equal(updateBody.profile.username, account.username);
-    assert.equal("passwordHash" in updateBody.profile, false);
+    assert.equal(updateBody.message, "Password changed successfully");
     assert.equal((await signIn()).status, 401);
     assert.equal((await signIn(newPassword)).status, 200);
   });
