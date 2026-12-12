@@ -12,6 +12,7 @@ import TaskPage from './TaskPage'
 import RequestPage from './requestpage'
 import RequestHistoryPage from './RequestHistoryPage'
 import AdminPage from './AdminPage'
+import Forgot from './Forgot'
 
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
+          <Route path ="/forgotPassword" element ={<Forgot></Forgot>}/>
           <Route path="/signup" element={<SignUp />} />
           <Route path="/home" element={<Home />} />
           <Route path="/profile" element={<ProfilePage />} />
