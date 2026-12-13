@@ -10,7 +10,17 @@ function ProfilePage() {
     //creating state variables for data this page will need
     const [saved, setSaved] = useState(null)    //saved profile
     const [form, setForm] = useState(null)  //what user inputed [edited]
-    const [showPassword, setShowPassword] = useState(false) //to show or hide password
+    const [showPasswords, setShowPasswords] = useState({
+        currentPassword: false,
+        newPassword: false,
+        confirmPassword: false
+    })
+    const togglePassword = (field) => {
+        setShowPasswords(prev => ({
+            ...prev,
+            [field]: !prev[field]
+        }))
+    }
     const [isDirty, setIsDirty] = useState(false) // tracks the user editing the profile
     const { auth, setAuth } = useContext(AuthContext)    //reading logged in users data
     const [passwordForm, setPasswordForm] = useState({  //stores password inputs separately from the regular profile info
@@ -60,17 +70,17 @@ function ProfilePage() {
         }
         try {
             const response = await fetch(   //sends current and new passwotd to the back-end for verification
-                    '/api/profile/change-password',                {
-                    method: "PUT",
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${auth.accessToken}`
-                    },
-                    body: JSON.stringify({
-                        currentPassword,
-                        newPassword
-                    })
-                }
+                '/api/profile/change-password', {
+                method: "PUT",
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${auth.accessToken}`
+                },
+                body: JSON.stringify({
+                    currentPassword,
+                    newPassword
+                })
+            }
             )
             const data = await response.json()
             //display backend error if passwod change is rejected 
@@ -277,58 +287,89 @@ function ProfilePage() {
                 <section className="password-section">  {/*separate form for password changes after verifying current password */}
                     <h2>Change Password</h2>
                     <form className="profile-form" onSubmit={handleChangePassword}>
-                        <label className="field">
-                            <span className='field-label'>Current Password</span>
-                            <input
-                                className="form-input"
-                                type={showPassword ? "text" : "password"}
-                                value={passwordForm.currentPassword}
-                                onChange={e => setPasswordForm({
-                                    ...passwordForm,
-                                    currentPassword: e.target.value
-                                })}
-                                autoComplete="current-password"
-                                required
-                            />
-                        </label>
-                        <label className="field">
-                            <span className="field-label">New Password</span>
-                            <input
-                                className="form-input"
-                                type={showPassword ? "text" : "password"}
-                                value={passwordForm.newPassword}
-                                onChange={e => setPasswordForm({
-                                    ...passwordForm,
-                                    newPassword: e.target.value
-                                })}
-                                autoComplete="new-password"
-                                minLength={8}
-                                required
-                            />
-                        </label>
-                        <label className='field'>
-                            <span className='field-label'>Confirm New Password</span>
-                            <input
-                                className="form-input"
-                                type={showPassword ? "text" : "password"}
-                                value={passwordForm.confirmPassword}
-                                onChange={e => setPasswordForm({
-                                    ...passwordForm,
-                                    confirmPassword: e.target.value
-                                })}
-                                autoComplete="new-password"
-                                required
-                            />
-                        </label>
-                        <button type="button" className="link-btn" onClick={() => setShowPassword(!showPassword)}>
-                            {showPassword ? "Hide Passwords" : "Show Passwords"}
-                        </button>
+                        <div className='field'>
+                            <label className='field-label' htmlFor='currentPassword'>Current Password</label>
+                            <div className='password-input-row'>
+                                <input
+                                    id='currentPassword'
+                                    className='form-input'
+                                    type={showPasswords.currentPassword ? "text" : "password"}
+                                    value={passwordForm.currentPassword}
+                                    onChange={e => setPasswordForm({
+                                        ...passwordForm,
+                                        currentPassword: e.target.value
+                                    })}
+                                    autoComplete="current-password"
+                                    required
+                                />
+                                <button type='button' className='password-toggle' onClick={() => togglePassword('currentPassword')}
+                                    aria-label={showPasswords.currentPassword ? "Hide current password" : "Show current password"}
+                                    aria-pressed={showPasswords.currentPassword}>
+                                    {showPasswords.currentPassword ? "Hide" : "Show"}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="field" >
+                            <label className='field-label' htmlFor='newPassword'>
+                                New Password </label>
+                            <div className="password-input-row">
+                                <input
+                                    id='newPassword'
+                                    className='form-input'
+                                    type={showPasswords.newPassword ? "text" : "password"}
+                                    value={passwordForm.newPassword}
+                                    onChange={e => setPasswordForm({
+                                        ...passwordForm,
+                                        newPassword: e.target.value
+                                    })}
+                                    autoComplete='new-password'
+                                    minLength={8}
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    className='password-toggle'
+                                    onClick={() => togglePassword('newPassword')}
+                                    aria-label={showPasswords.newPassword ? "Hide new password" : "Show new password"}
+                                    aria-pressed={showPasswords.newPassword}>
+                                    {showPasswords.newPassword ? "Hide" : "Show"}
+                                </button>
+                            </div>
+                        </div>
+                        <div className="field">
+                            <label className="field-label" htmlFor="confirmPassword">
+                                Confirm New Password
+                            </label>
+                            <div className="password-input-row">
+                                <input
+                                    id="confirmPassword"
+                                    className="form-input"
+                                    type={showPasswords.confirmPassword ? "text" : "password"}
+                                    value={passwordForm.confirmPassword}
+                                    onChange={e => setPasswordForm({
+                                        ...passwordForm,
+                                        confirmPassword: e.target.value
+                                    })}
+                                    autoComplete="new-password"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    className="password-toggle"
+                                    onClick={() => togglePassword("confirmPassword")}
+                                    aria-label={showPasswords.confirmPassword ? "Hide confirmation password" : "Show confirmation password"}
+                                    aria-pressed={showPasswords.confirmPassword}
+                                >
+                                    {showPasswords.confirmPassword ? "Hide" : "Show"}
+                                </button>
+                            </div>
+                        </div>
+
                         <button type="submit" className="btn btn-primary">
                             Update Password
                         </button>
                     </form>
-
-
                 </section>
                 {/*//delete button*/}
                 <button
