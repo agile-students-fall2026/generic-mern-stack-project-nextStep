@@ -2,15 +2,21 @@
 
 The Express API implements:
 
-- `POST /api/auth/signup` with `name`, `username`, `email`, `password`, and `age`.
+- `POST /api/auth/signup` with `name`, `username`, `email`, `password`, `age`,
+  `securityQuestion`, and `securityAnswer`.
 - `POST /api/auth/login` with `user` (username or email) and `pwd`.
-- `PUT /api/profile` to update profile details and optionally set a new password.
-  Leave the password field blank to keep the current password; new passwords
-  must be at least 8 characters and are stored as bcrypt hashes.
+- `POST /api/auth/forgot-password` with `email`, `age`, `securityQuestion`,
+  `securityAnswer`, and `newPassword`. The account's registered recovery
+  details must match before the password is changed. Existing accounts created
+  before security questions were added need recovery details set before using
+  this route.
+- `PUT /api/profile` to update profile details.
+- `PUT /api/profile/change-password` with the current and new password to
+  change a password while signed in.
 
-User accounts are stored in MongoDB using `db-models/User.js`. Passwords are
-hashed with bcrypt, and successful logins return a short-lived JWT in
-`accessToken`.
+User accounts are stored in MongoDB using `db-models/User.js`. Passwords and
+security answers are hashed with bcrypt, and successful logins return a
+short-lived JWT in `accessToken`.
 
 Requests submitted to `/api/requests` are saved in MongoDB using the schema in
 `db-models/Request.js`.

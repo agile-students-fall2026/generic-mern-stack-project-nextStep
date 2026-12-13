@@ -7,14 +7,22 @@ import User from "../db-models/User.js";
 const router = express.Router();
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const usernamePattern = /^[a-zA-Z0-9_]{3,30}$/;
+const securityQuestions = new Set([
+  "What was the name of your first pet?",
+  "What city were you born in?",
+  "What was the name of your first school?",
+]);
 const getJwtSecret = () => process.env.JWT_SECRET ?? "development-only-secret-change-before-deploy";
 const isDuplicateKeyError = (error) => error?.code === 11000;
 
 router.post("/signup", async (req, res) => {
-  const { name, username, email, password, age } = req.body ?? {};
+  const { name, username, email, password, age, securityQuestion, securityAnswer } = req.body ?? {};
   const normalizedName = typeof name === "string" ? name.trim() : "";
   const normalizedUsername = typeof username === "string" ? username.trim().toLowerCase() : "";
   const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  const normalizedSecurityAnswer = typeof securityAnswer === "string"
+    ? securityAnswer.trim().normalize("NFKC").toLowerCase()
+    : "";
   const parsedAge = Number(age);
 
   if (
@@ -29,12 +37,17 @@ router.post("/signup", async (req, res) => {
     (typeof age !== "number" && (typeof age !== "string" || !age.trim())) ||
     !Number.isInteger(parsedAge) ||
     parsedAge < 0 ||
-    parsedAge > 130
+    parsedAge > 130 ||
+    !securityQuestions.has(securityQuestion) ||
+    normalizedSecurityAnswer.length < 2 ||
+    normalizedSecurityAnswer.length > 100 ||
+    Buffer.byteLength(normalizedSecurityAnswer, "utf8") > 72
   ) {
     return res.status(400).json({ message: "Please provide valid account details." });
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
+  const securityAnswerHash = await bcrypt.hash(normalizedSecurityAnswer, 12);
   let account;
   try {
     // Save the account after validating the details and hashing the password.
@@ -44,6 +57,8 @@ router.post("/signup", async (req, res) => {
       email: normalizedEmail,
       passwordHash,
       age: parsedAge,
+      securityQuestion,
+      securityAnswerHash,
       roles: ["user"],
     });
   } catch (error) {
@@ -104,6 +119,59 @@ router.post("/login", async (req, res) => {
       email: account.email,
     },
   });
+});
+
+router.post("/forgot-password", async (req, res) => {
+  const { email, age, securityQuestion, securityAnswer, newPassword } = req.body ?? {};
+  const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  const normalizedAnswer = typeof securityAnswer === "string"
+    ? securityAnswer.trim().normalize("NFKC").toLowerCase()
+    : "";
+  const parsedAge = Number(age);
+  const invalidRecoveryMessage = "Recovery information is incorrect.";
+
+  if (
+    !emailPattern.test(normalizedEmail) ||
+    normalizedEmail.length > 254 ||
+    (typeof age !== "number" && (typeof age !== "string" || !age.trim())) ||
+    !Number.isInteger(parsedAge) ||
+    parsedAge < 0 ||
+    parsedAge > 130 ||
+    !securityQuestions.has(securityQuestion) ||
+    normalizedAnswer.length < 2 ||
+    normalizedAnswer.length > 100 ||
+    Buffer.byteLength(normalizedAnswer, "utf8") > 72 ||
+    typeof newPassword !== "string" ||
+    newPassword.length < 8 ||
+    Buffer.byteLength(newPassword, "utf8") > 72
+  ) {
+    return res.status(400).json({ message: invalidRecoveryMessage });
+  }
+
+  const account = await User.findOne({
+    email: normalizedEmail,
+    age: parsedAge,
+    securityQuestion,
+  }).select("+securityAnswerHash");
+
+  if (
+    !account ||
+    typeof account.securityAnswerHash !== "string" ||
+    !(await bcrypt.compare(normalizedAnswer, account.securityAnswerHash))
+  ) {
+    return res.status(400).json({ message: invalidRecoveryMessage });
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  const update = await User.updateOne(
+    { _id: account._id },
+    { $set: { passwordHash } },
+  );
+  if (update.matchedCount !== 1) {
+    return res.status(400).json({ message: invalidRecoveryMessage });
+  }
+
+  return res.json({ message: "Password reset successfully. You can now sign in." });
 });
 
 router.get("/me", async (req, res) => {
