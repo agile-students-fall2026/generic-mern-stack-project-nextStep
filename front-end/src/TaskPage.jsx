@@ -87,7 +87,7 @@ const TaskPage = () => {
             <div className="task-container">
                 <p>{error}</p>
                 <button type='button' className='back-button' onClick={() => navigate('/home')}>
-                    Back to Home
+                    Back to Guides
                 </button>
             </div>
         );
@@ -99,7 +99,7 @@ const TaskPage = () => {
                 <h1 className='guide-title'>{title}</h1>
                 <p>No guidance steps available yet.</p>
                 <button type="button" className='back-button' onClick={() => navigate('/home')}>
-                    Back to Home
+                    Back to Guides
                 </button>
             </div>
 
@@ -109,7 +109,7 @@ const TaskPage = () => {
         <div className='task-container' onClick={nextStep}>
             <h1 className='guide-title'>{title}</h1>
             <button type='button' className='back-button' onClick={() => navigate('/home')}>
-                Back to Home
+                Back to Guides
             </button>
 
             <div className='step-screen' onClick={nextStep}>

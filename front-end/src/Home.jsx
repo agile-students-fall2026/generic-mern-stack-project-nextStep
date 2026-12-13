@@ -32,7 +32,7 @@ const Home = () => {
             <div className="screen home-screen home-container">
                 <main className="content home-content">
                     <header className="page-header">
-                        <h1 className="page-title">Welcome to NextStep</h1>
+                        <h1 className="page-title">Guides</h1>
                     </header>
                     <section className="home-welcome">
                         <h2 className="home-heading">What would you like to learn today?</h2>
