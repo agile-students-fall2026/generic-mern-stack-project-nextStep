@@ -6,6 +6,12 @@ import useAccessibility from './useAccessibility';
 import './css/pages.css'
 import api from './api';
 
+const securityQuestions = [
+  'What was the name of your first pet?',
+  'What city were you born in?',
+  'What was the name of your first school?',
+];
+
 function SignUp() {
   useAccessibility();
   const [message, setMessage] = useState('');
@@ -23,6 +29,8 @@ function SignUp() {
         name: formData.get('name'),
         username: formData.get('username'),
         age: formData.get('age'),
+        securityQuestion: formData.get('securityQuestion'),
+        securityAnswer: formData.get('securityAnswer'),
       });
 
       navigate('/login', {
@@ -59,7 +67,7 @@ function SignUp() {
             Enter your information below</p>
           <p className="auth-message" role="status"> {message} </p>
 
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form className="auth-form" onSubmit={handleSubmit} onChange={() => setMessage('')}>
             <label className="field" htmlFor="name-input">Name</label>
             <input
               className="form-input"
@@ -73,6 +81,10 @@ function SignUp() {
               className="form-input"
               id="username-input"
               name="username"
+              minLength="3"
+              maxLength="30"
+              pattern="[A-Za-z0-9_]{3,30}"
+              title="Use 3-30 letters, numbers, or underscores."
               required
               type="text"
             />
@@ -106,6 +118,30 @@ function SignUp() {
               name="age"
               required
               type="number"
+            />
+            <label className="field" htmlFor="security-question">Security question</label>
+            <select
+              className="form-input"
+              id="security-question"
+              name="securityQuestion"
+              defaultValue=""
+              required
+            >
+              <option value="" disabled>Select a question</option>
+              {securityQuestions.map((question) => (
+                <option key={question} value={question}>{question}</option>
+              ))}
+            </select>
+            <label className="field" htmlFor="security-answer">Security answer</label>
+            <input
+              className="form-input"
+              id="security-answer"
+              name="securityAnswer"
+              autoComplete="off"
+              minLength="2"
+              maxLength="100"
+              required
+              type="text"
             />
             <p className="form-hint" id="password-hint">
               Your password must be at least 8 characters long.

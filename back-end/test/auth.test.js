@@ -46,6 +46,8 @@ describe("authentication API", function () {
       email: `test_${uniqueId}@example.com`,
       password: "correct-horse-battery",
       age: 42,
+      securityQuestion: "What city were you born in?",
+      securityAnswer: "Test City",
     };
   });
 
@@ -76,6 +78,7 @@ describe("authentication API", function () {
     assert.equal(body.user.username, account.username);
     assert.equal(body.user.email, account.email);
     assert.equal("passwordHash" in body.user, false);
+    assert.equal("securityAnswerHash" in body.user, false);
   });
 
   it("rejects invalid signup details", async function () {
@@ -83,6 +86,20 @@ describe("authentication API", function () {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ ...account, password: "short" }),
+    });
+
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).message, "Please provide valid account details.");
+  });
+
+  it("requires a security question and answer at signup", async function () {
+    const accountWithoutRecoveryDetails = { ...account };
+    delete accountWithoutRecoveryDetails.securityQuestion;
+    delete accountWithoutRecoveryDetails.securityAnswer;
+    const response = await fetch(`${baseUrl}/signup`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(accountWithoutRecoveryDetails),
     });
 
     assert.equal(response.status, 400);
@@ -166,5 +183,53 @@ describe("authentication API", function () {
 
     assert.equal(response.status, 400);
     assert.equal((await response.json()).message, "Username/email and password are required.");
+  });
+
+  it("resets the password only when the registered recovery details match", async function () {
+    const newPassword = "recovered-password-123";
+    const requestReset = (overrides = {}) => fetch(`${baseUrl}/forgot-password`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email: account.email,
+        age: account.age,
+        securityQuestion: account.securityQuestion,
+        securityAnswer: account.securityAnswer,
+        newPassword,
+        ...overrides,
+      }),
+    });
+
+    const wrongAnswerResponse = await requestReset({ securityAnswer: "Wrong answer" });
+    const wrongEmailResponse = await requestReset({ email: "unknown@example.com" });
+    const wrongAgeResponse = await requestReset({ age: account.age + 1 });
+    assert.equal(wrongAnswerResponse.status, 400);
+    const wrongAnswerBody = await wrongAnswerResponse.json();
+    assert.deepEqual(wrongAnswerBody, await wrongEmailResponse.json());
+    assert.deepEqual(wrongAnswerBody, await wrongAgeResponse.json());
+    assert.equal((await signIn("a-new-secure-password")).status, 200);
+
+    const response = await requestReset({ email: account.email.toUpperCase(), securityAnswer: "  test city " });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).message, "Password reset successfully. You can now sign in.");
+    assert.equal((await signIn("a-new-secure-password")).status, 401);
+    assert.equal((await signIn(newPassword)).status, 200);
+  });
+
+  it("rejects invalid forgot-password details", async function () {
+    const response = await fetch(`${baseUrl}/forgot-password`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email: "not-an-email",
+        age: account.age,
+        securityQuestion: account.securityQuestion,
+        securityAnswer: account.securityAnswer,
+        newPassword: "new-password-123",
+      }),
+    });
+
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).message, "Recovery information is incorrect.");
   });
 });

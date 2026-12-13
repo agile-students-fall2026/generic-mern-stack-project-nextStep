@@ -26,7 +26,9 @@ describe("Profile API", function () {
             username: `profile_${id}`,
             email: `profile_${id}@example.com`,
             password: "testpassword123",
-            age: 69
+            age: 69,
+            securityQuestion: "What city were you born in?",
+            securityAnswer: "Test City"
         }
         const signupResponse = await fetch(`${baseUrl}/api/auth/signup`, {
             method: "POST",

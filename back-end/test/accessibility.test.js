@@ -30,7 +30,9 @@ describe("Accessibility API", function () {
                 username,
                 email: `${username}@gmail.com`,
                 password,
-                age: 69
+                age: 69,
+                securityQuestion: "What city were you born in?",
+                securityAnswer: "Test City"
             })
         })
 

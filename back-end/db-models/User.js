@@ -39,6 +39,18 @@ const userSchema = new mongoose.Schema(
       min: 0,
       max: 130,
     },
+    securityQuestion: {
+      type: String,
+      enum: [
+        "What was the name of your first pet?",
+        "What city were you born in?",
+        "What was the name of your first school?",
+      ],
+    },
+    securityAnswerHash: {
+      type: String,
+      select: false,
+    },
     roles: {
       type: [String],
       default: ["user"],

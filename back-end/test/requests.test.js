@@ -16,7 +16,9 @@ describe("Requests API", function () {
             username: `${name}_${id}`,
             email: `${name}_${id}@example.com`,
             password: "testpassword123",
-            age: 20
+            age: 20,
+            securityQuestion: "What city were you born in?",
+            securityAnswer: "Test City",
         }
         await fetch(`${baseUrl}/api/auth/signup`, {
             method: "POST",
