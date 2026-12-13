@@ -1,3 +1,14 @@
+/* Colors used on every page */
+/* The font (Atkinson Hyperlegible) is loaded in index.html */
+:root {
+    --navy: #1F3B73;
+    --text: #1A1A1A;
+    --gray-text: #555555;
+    --border: #CCCCCC;
+    --input-border: #888888;
+    --light-gray: #F2F2F2;
+}
+
 /* Main page layout */
 * {
     box-sizing: border-box;
@@ -5,9 +16,9 @@
 
 body {
     margin: 0;
-    background-color: #f7f9fc;
-    color: #1d2939;
-    font-family: Monospace;
+    background-color: #ffffff;
+    color: var(--text);
+    font-family: 'Atkinson Hyperlegible', Arial, sans-serif;
     font-size: 1.125rem;
     line-height: 1.5;
 }
@@ -45,10 +56,11 @@ body {
 
 .form-input {
     width: 100%;
-    min-height: 45px;
-    padding: 12px 16px;
-    border-radius: 0px;
-    color: #1d2939;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 2px solid var(--input-border);
+    border-radius: 8px;
+    color: var(--text);
     font: inherit;
 }
 
@@ -62,28 +74,27 @@ body {
 .btn {
     display: block;
     width: 100%;
-    min-height: 45px;
-    padding: 16px 20px;
-    border-radius: 0px;
+    min-height: 52px;
+    padding: 14px 16px;
     font: inherit;
-    font-weight: 600;
+    font-weight: 700;
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    border: 2px solid #123264;
-    border-radius: 0;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
 }
 
 .btn-primary {
-    background-color: #123264;
+    background-color: var(--navy);
     color: white;
-    border: 2px solid #123264;
+    border: 2px solid var(--navy);
 }
 
 .btn-secondary {
     background-color: #ffffff;
-    color: #123264;
-    border: 2px solid #b8c9e0;
+    color: var(--navy);
+    border: 2px solid var(--navy);
     text-align: left;
     margin-bottom: 10px;
 }
@@ -103,14 +114,14 @@ body {
 
 .auth-logo {
     margin: 0;
-    font-size: 2.5rem;
-    color: #123264;
+    font-size: 2.4rem;
+    color: var(--navy);
 }
 
 .auth-tagline {
-    margin: 8px 0 0;
-    font-size: 1rem;
-    color: #7b839c;
+    margin: 4px 0 0;
+    font-size: 1.125rem;
+    color: var(--gray-text);
 }
 
 .auth-section {
@@ -121,8 +132,8 @@ body {
 
 .auth-title {
     margin: 0;
-    font-size: 1.5rem;
-    color: #123264
+    font-size: 1.6rem;
+    color: var(--text);
 }
 
 .auth-form {
@@ -136,8 +147,8 @@ body {
 }
 
 .auth-link {
-    color: #7b839c;
-    font-weight: 600;
+    color: var(--navy);
+    font-weight: 700;
 }
 
 /* home page */
@@ -149,18 +160,23 @@ body {
 }
 
 .home-welcome {
-    padding: 20px;
-    background-color: #ffffff;
-    border: 2px solid #c7d0df;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.home-heading {
+    margin: 0;
+    font-size: 1.4rem;
+    line-height: 1.3;
 }
 
 .request-button {
-    background-color: #eaf0f9;
-    color: #123264;
-    border: 2px dashed #123264;
+    background-color: var(--navy);
+    color: #ffffff;
+    border: 2px solid var(--navy);
     text-align: center;
-    margin-top: 16px;
-    min-height: 60px;
+    margin-top: 8px;
 }
 
 .task-list {
@@ -172,6 +188,25 @@ body {
 
 .task-item {
     width: 100%;
+}
+
+/* each guide on Home is a gray bordered row with an arrow */
+.task-item .btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    color: var(--text);
+    border-color: var(--border);
+    font-size: 1.2rem;
+    line-height: 1.3;
+}
+
+.task-item .btn::after {
+    content: "›";
+    font-size: 1.6rem;
+    color: var(--navy);
 }
 
 /* request page */
@@ -190,13 +225,39 @@ body {
 .request-textarea {
     width: 100%;
     min-height: 180px;
-    padding: 16px;
+    padding: 12px 14px;
     background-color: #ffffff;
-    color: #1d2939;
-    border: 2px solid #b8c9e0;
+    color: var(--text);
+    border: 2px solid var(--input-border);
+    border-radius: 8px;
     font: inherit;
     line-height: 1.5;
     resize: vertical;
+}
+
+/* My requests page */
+.request-history-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.request-history-item {
+    padding: 16px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+}
+
+.request-history-item p {
+    margin: 0 0 6px;
+}
+
+.request-history-item p:first-child {
+    font-weight: 700;
+    font-size: 1.2rem;
 }
 
 .admin-content {
@@ -221,7 +282,8 @@ body {
     gap: 12px;
     padding: 20px;
     background-color: #ffffff;
-    border: 2px solid #c7d0df;
+    border: 2px solid var(--border);
+    border-radius: 8px;
 }
 
 .admin-request-card p,
@@ -239,7 +301,8 @@ body {
 .admin-steps {
     margin: 0;
     padding: 16px;
-    border: 2px solid #b8c9e0;
+    border: 2px solid var(--border);
+    border-radius: 8px;
 }
 
 .admin-error {
@@ -251,11 +314,12 @@ body {
     align-self: flex-start;
     min-height: 48px;
     padding: 10px 20px;
-    background-color: #eaf0f9;
-    color: #123264;
-    border: 2px solid #123264;
+    background-color: #ffffff;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+    border-radius: 8px;
     font: inherit;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
 }
 
@@ -282,8 +346,9 @@ body {
     min-height: 56px;
     padding: 12px 16px;
     background-color: #ffffff;
-    color: #1d2939;
-    border: 2px solid #b8c9e0;
+    color: var(--text);
+    border: 2px solid var(--input-border);
+    border-radius: 8px;
     font: inherit;
 }
 
@@ -301,10 +366,12 @@ body {
 .link-btn {
     min-height: 56px;
     padding: 12px 16px;
-    background-color: #eaf0f9;
-    border: 2px solid #123264;
+    background-color: #ffffff;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+    border-radius: 8px;
     font: inherit;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
 }
 
@@ -333,17 +400,17 @@ body {
     flex-shrink: 0;
     min-height: 56px;
     padding: 12px 16px;
-    background-color: #eaf0f9;
-    color: #123264;
-    border: 2px solid #123264;
-    border-radius: 0;
+    background-color: #ffffff;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+    border-radius: 8px;
     font: inherit;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
 }
 
 .password-toggle:hover {
-    background-color: #d7e5f7;
+    background-color: var(--light-gray);
 }
 
 .password-toggle:focus-visible {
@@ -362,16 +429,16 @@ body {
     display: block;
     width: 90vw;
     max-width: 440px;
-    min-height: 60px;
+    min-height: 56px;
 
     padding: 14px 20px;
-    background-color: #123264;
+    background-color: var(--navy);
     color: white;
-    border: 2px solid #123264;
-    border-radius: 0;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
 
     font: inherit;
-    font-weight: 600;
+    font-weight: 700;
     text-align: center;
     cursor: pointer;
     z-index: 100;
@@ -413,11 +480,13 @@ body {
 .page-title {
     margin: 0;
     font-size: 1.75rem;
-    color: #123264
+    line-height: 1.2;
+    color: var(--text);
 }
 
 .page-description {
     margin: 0;
+    color: var(--gray-text);
 }
 
 .accessibility-options {
@@ -429,14 +498,15 @@ body {
 .accessibility-option {
     padding: 20px;
     background-color: #ffffff;
-    border: 2px solid #c7d0df;
+    border: 2px solid var(--border);
+    border-radius: 8px;
 }
 
 .accessibility-label {
     margin: 0 0 14px;
     font-size: 1.25rem;
-    font-weight: 600;
-    color: #123264;
+    font-weight: 700;
+    color: var(--text);
 }
 
 .accessibility-select {
@@ -445,9 +515,9 @@ body {
     min-height: 56px;
     padding: 12px;
     background-color: #ffffff;
-    color: #1d2939;
-    border: 2px solid #123264;
-    border-radius: 0;
+    color: var(--text);
+    border: 2px solid var(--input-border);
+    border-radius: 8px;
     font: inherit;
     cursor: pointer;
 }
@@ -464,7 +534,7 @@ body {
     width: 28px;
     height: 28px;
     flex-shrink: 0;
-    accent-color: #123264;
+    accent-color: var(--navy);
 }
 
 .accessibility-select:focus-visible,
@@ -613,23 +683,46 @@ body.dark-mode.low-contrast .menu-link .btn-secondary {
 
 .menu-page-button {
     display: flex;
-    font-family: monospace;
+    font-family: inherit;
     color: white;
-    background-color: #123264;
-    border: 2px solid #333;
+    background-color: var(--navy);
+    border: 2px solid var(--navy);
     padding: 10px;
     margin-bottom: 11px;
-    border-radius: 5px;
+    border-radius: 8px;
     box-sizing: border-box;
     text-decoration: none;
+}
+
+/* guide page */
+.task-container {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.task-container h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    line-height: 1.25;
+}
+
+.task-container > p {
+    margin: 0;
+    font-weight: 700;
+    text-align: center;
 }
 
 .step-screen {
     width: 100%;
     max-width: 600px;
     min-height: 400px;
-    border: 2px solid #333;
-    border-radius: 12px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
