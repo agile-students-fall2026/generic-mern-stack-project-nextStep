@@ -69,6 +69,14 @@ const TaskPage = () => {
         }
     }
 
+    // Goes back one step so the user can see a step they missed.
+    // Step 1 is position 0, so stop there.
+    function previousStep() {
+        if (current > 0) {
+            setCurrent(current - 1);
+        }
+    }
+
     // If the steps are not loaded, show a loading message.
     if (loading) {
         return <p>Loading guide...</p>;
@@ -121,6 +129,21 @@ const TaskPage = () => {
                 )}
             </div>
             <p>{current + 1} of {steps.length}</p>
+
+            {/* No previous step on step 1 */}
+            {current > 0 && (
+                <button
+                    type='button'
+                    className='btn btn-secondary previous-step-button'
+                    onClick={(event) => {
+                        // stop the click from reaching the page, which would go to the next step
+                        event.stopPropagation();
+                        previousStep();
+                    }}
+                >
+                    Previous step
+                </button>
+            )}
         </div>
     )
 };
