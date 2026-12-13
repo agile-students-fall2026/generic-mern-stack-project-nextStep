@@ -293,7 +293,7 @@ body {
     gap: 10px;
 }
 
-.filed-row .form-input {
+.field-row .form-input {
     flex: 1;
     min-width: 0;
 }
@@ -314,6 +314,43 @@ body {
     border: 2px solid #b42318;
     min-height: 60px;
 }
+
+/* Password button show/hide*/
+.password-input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+}
+
+.password-input-row .form-input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+}
+
+.password-toggle {
+    flex-shrink: 0;
+    min-height: 56px;
+    padding: 12px 16px;
+    background-color: #eaf0f9;
+    color: #123264;
+    border: 2px solid #123264;
+    border-radius: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    background-color: #d7e5f7;
+}
+
+.password-toggle:focus-visible {
+    outline: 3px solid #f2a900;
+    outline-offset: 3px;
+}
+
 
 /* Menu */
 .menu-button {
