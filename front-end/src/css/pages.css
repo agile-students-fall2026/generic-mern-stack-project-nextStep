@@ -733,12 +733,8 @@ body.dark-mode.low-contrast .menu-link .btn-secondary {
 
 .task-container h1 {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: 1.6rem;
     line-height: 1.25;
-}
-
-.task-container .back-button {
-    margin: 0;
 }
 
 .task-container > p {
@@ -750,6 +746,7 @@ body.dark-mode.low-contrast .menu-link .btn-secondary {
 .step-screen {
     width: 100%;
     max-width: 600px;
+    min-height: 400px;
     border: 2px solid var(--border);
     border-radius: 8px;
     display: flex;
