@@ -454,6 +454,32 @@ body {
     width: 100%;
 }
 
+/* Guide title: small enough to fit in one or two lines on a phone.
+   If a title is still longer, cut it after 2 lines with "..." */
+.task-container .guide-title {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
+
+/* Previous and Next buttons on the guide page, side by side */
+.step-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+/* each button takes half the row (or the whole row if it is the only one) */
+.step-buttons .btn {
+    flex: 1;
+    margin: 0;
+    text-align: center;
+}
+
 .menu-link .btn,
 .settings-options .btn {
     min-height: 60px;
@@ -725,18 +751,36 @@ body.dark-mode.low-contrast .menu-link .btn-secondary {
     border-radius: 8px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    align-items: stretch;
     gap: 12px;
-    padding: 12px;
+    padding: 14px;
     box-sizing: border-box;
-    font-size: 24px;
+    font-size: 1.3rem;
+    line-height: 1.4;
     cursor: pointer;
 }
 
-/* picture for each step, shrinks to fit on phones */
+/* show the step text above the picture so the user reads it first */
+.step-screen > p {
+    order: -1;
+    margin: 0;
+}
+
+/* picture for each step. Our screenshots are tall phone screenshots,
+   so limit the height or the picture fills the whole screen */
 .step-image {
+    display: block;
+    width: auto;
     max-width: 100%;
-    height: auto;
+    max-height: 55vh;
+    margin: 0 auto;
+    object-fit: contain;
+    border: 1px solid var(--border);
     border-radius: 8px;
+}
+
+/* previous step button on the guide page */
+.previous-step-button {
+    text-align: center;
+    margin-bottom: 0;
 }

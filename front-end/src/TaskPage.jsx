@@ -69,6 +69,14 @@ const TaskPage = () => {
         }
     }
 
+    // Goes back one step so the user can see a step they missed.
+    // Step 1 is position 0, so stop there.
+    function previousStep() {
+        if (current > 0) {
+            setCurrent(current - 1);
+        }
+    }
+
     // If the steps are not loaded, show a loading message.
     if (loading) {
         return <p>Loading guide...</p>;
@@ -88,7 +96,7 @@ const TaskPage = () => {
     if (steps.length === 0) {
         return (
             <div className='task-container'>
-                <h1>{title}</h1>
+                <h1 className='guide-title'>{title}</h1>
                 <p>No guidance steps available yet.</p>
                 <button type="button" className='back-button' onClick={() => navigate('/home')}>
                     Back to Home
@@ -99,7 +107,7 @@ const TaskPage = () => {
     }
     return (
         <div className='task-container' onClick={nextStep}>
-            <h1>{title}</h1>
+            <h1 className='guide-title'>{title}</h1>
             <button type='button' className='back-button' onClick={() => navigate('/home')}>
                 Back to Home
             </button>
@@ -121,6 +129,39 @@ const TaskPage = () => {
                 )}
             </div>
             <p>{current + 1} of {steps.length}</p>
+
+            {/* Buttons to move between steps.
+                stopPropagation stops the click from also reaching the page,
+                because clicking the page already goes to the next step. */}
+            <div className='step-buttons'>
+                {/* No previous step on step 1 */}
+                {current > 0 && (
+                    <button
+                        type='button'
+                        className='btn btn-secondary previous-step-button'
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            previousStep();
+                        }}
+                    >
+                        Previous
+                    </button>
+                )}
+
+                {/* No next step on the last step */}
+                {current < steps.length - 1 && (
+                    <button
+                        type='button'
+                        className='btn btn-primary next-step-button'
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            nextStep();
+                        }}
+                    >
+                        Next
+                    </button>
+                )}
+            </div>
         </div>
     )
 };
