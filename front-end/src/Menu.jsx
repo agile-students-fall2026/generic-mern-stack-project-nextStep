@@ -14,7 +14,7 @@ export default function Menu() {
                         <h1 className="page-title">Menu Page</h1>
                     </header>
                     <ul className="menu-link">
-                        <li><Link className="btn btn-secondary" to="/Home"> Home </Link></li>
+                        <li><Link className="btn btn-secondary" to="/Home"> Guides </Link></li>
                         <li><Link className="btn btn-secondary" to="/profile"> Profile </Link></li>
                         <li><Link className="btn btn-secondary" to="/settings"> Settings </Link></li>
 

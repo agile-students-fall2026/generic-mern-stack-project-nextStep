@@ -37,7 +37,7 @@ function SettingsPage() {
 
                     <button className="btn btn-secondary" type="button" onClick={handleLogout}>Log Out</button>
 
-                    <button className="btn btn-secondary" type="button" onClick={() => navigate('/home')}>Home</button>
+                    <button className="btn btn-secondary" type="button" onClick={() => navigate('/home')}>Guides</button>
 
                 </section>
             </main>
