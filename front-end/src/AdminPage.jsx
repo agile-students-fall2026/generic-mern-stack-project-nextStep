@@ -121,116 +121,120 @@ export default function AdminPage() {
                                     className="btn btn-primary"
                                     type="button"
                                     onClick={() => startAnswer(request)}
+                                    aria-expanded={selectedRequest?.id === request.id}
+                                    aria-controls={`admin-guide-${request.id}`}
                                 >
                                     Create guide
                                 </button>
                             )}
+                            {selectedRequest?.id === request.id && (
+                                <section
+                                    id={`admin-guide-${request.id}`}
+                                    className="admin-guide-form-section"
+                                >
+                                    <h2>Create a guide</h2>
+                                    <p>For request: {selectedRequest.text}</p>
+                                    <form className="admin-guide-form" onSubmit={publishGuide}>
+                                        <label className="field">
+                                            Guide title
+                                            <input
+                                                className="form-input"
+                                                required
+                                                maxLength={120}
+                                                value={guide.title}
+                                                onChange={(event) => setGuide({ ...guide, title: event.target.value })}
+                                            />
+                                        </label>
+                                        <label className="field">
+                                            Website URL
+                                            <input
+                                                className="form-input"
+                                                type="url"
+                                                required
+                                                maxLength={2048}
+                                                value={guide.url}
+                                                onChange={(event) => setGuide({ ...guide, url: event.target.value })}
+                                            />
+                                        </label>
+                                        <fieldset className="admin-steps">
+                                            <legend>Steps</legend>
+                                            {guide.steps.map((step, index) => (
+                                                <div className="field" key={index}>
+                                                    <label htmlFor={`admin-step-${index}`}>Step {index + 1}</label>
+                                                    <textarea
+                                                        id={`admin-step-${index}`}
+                                                        className="request-textarea"
+                                                        required
+                                                        maxLength={1000}
+                                                        value={step.text}
+                                                        onChange={(event) => updateStep(index, 'text', event.target.value)}
+                                                    />
+                                                    <label className="field" htmlFor={`admin-step-image-${index}`}>
+                                                        Image URL (optional)
+                                                        <input
+                                                            id={`admin-step-image-${index}`}
+                                                            className="form-input"
+                                                            type="url"
+                                                            maxLength={2048}
+                                                            value={step.image}
+                                                            onChange={(event) => updateStep(index, 'image', event.target.value)}
+                                                        />
+                                                    </label>
+                                                    <label className="field" htmlFor={`admin-step-link-${index}`}>
+                                                        Link (optional)
+                                                        <input
+                                                            id={`admin-step-link-${index}`}
+                                                            className="form-input"
+                                                            type="url"
+                                                            maxLength={2048}
+                                                            value={step.link}
+                                                            onChange={(event) => updateStep(index, 'link', event.target.value)}
+                                                        />
+                                                    </label>
+                                                    {guide.steps.length > 1 && (
+                                                        <button
+                                                            className="btn btn-secondary"
+                                                            type="button"
+                                                            onClick={() => setGuide((current) => ({
+                                                                ...current,
+                                                                steps: current.steps.filter((_, stepIndex) => stepIndex !== index),
+                                                            }))}
+                                                        >
+                                                            Remove step {index + 1}
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            ))}
+                                            {guide.steps.length < 50 && (
+                                                <button
+                                                    className="btn btn-secondary"
+                                                    type="button"
+                                                    onClick={() => setGuide({
+                                                        ...guide,
+                                                        steps: [...guide.steps, { text: '', image: '', link: '' }],
+                                                    })}
+                                                >
+                                                    Add a step
+                                                </button>
+                                            )}
+                                        </fieldset>
+                                        <button className="btn btn-primary" type="submit" disabled={saving}>
+                                            {saving ? 'Publishing...' : 'Publish private guide'}
+                                        </button>
+                                        <button
+                                            className="btn btn-secondary"
+                                            type="button"
+                                            onClick={() => setSelectedRequest(null)}
+                                            disabled={saving}
+                                        >
+                                            Cancel
+                                        </button>
+                                    </form>
+                                </section>
+                            )}
                         </li>
                     ))}
                 </ul>
-
-                {selectedRequest && (
-                    <section className="admin-guide-form-section">
-                        <h2>Create a guide</h2>
-                        <p>For request: {selectedRequest.text}</p>
-                        <form className="admin-guide-form" onSubmit={publishGuide}>
-                            <label className="field">
-                                Guide title
-                                <input
-                                    className="form-input"
-                                    required
-                                    maxLength={120}
-                                    value={guide.title}
-                                    onChange={(event) => setGuide({ ...guide, title: event.target.value })}
-                                />
-                            </label>
-                            <label className="field">
-                                Website URL
-                                <input
-                                    className="form-input"
-                                    type="url"
-                                    required
-                                    maxLength={2048}
-                                    value={guide.url}
-                                    onChange={(event) => setGuide({ ...guide, url: event.target.value })}
-                                />
-                            </label>
-                            <fieldset className="admin-steps">
-                                <legend>Steps</legend>
-                                {guide.steps.map((step, index) => (
-                                    <div className="field" key={index}>
-                                        <label htmlFor={`admin-step-${index}`}>Step {index + 1}</label>
-                                        <textarea
-                                            id={`admin-step-${index}`}
-                                            className="request-textarea"
-                                            required
-                                            maxLength={1000}
-                                            value={step.text}
-                                            onChange={(event) => updateStep(index, 'text', event.target.value)}
-                                        />
-                                        <label className="field" htmlFor={`admin-step-image-${index}`}>
-                                            Image URL (optional)
-                                            <input
-                                                id={`admin-step-image-${index}`}
-                                                className="form-input"
-                                                type="url"
-                                                maxLength={2048}
-                                                value={step.image}
-                                                onChange={(event) => updateStep(index, 'image', event.target.value)}
-                                            />
-                                        </label>
-                                        <label className="field" htmlFor={`admin-step-link-${index}`}>
-                                            Link (optional)
-                                            <input
-                                                id={`admin-step-link-${index}`}
-                                                className="form-input"
-                                                type="url"
-                                                maxLength={2048}
-                                                value={step.link}
-                                                onChange={(event) => updateStep(index, 'link', event.target.value)}
-                                            />
-                                        </label>
-                                        {guide.steps.length > 1 && (
-                                            <button
-                                                className="btn btn-secondary"
-                                                type="button"
-                                                onClick={() => setGuide((current) => ({
-                                                    ...current,
-                                                    steps: current.steps.filter((_, stepIndex) => stepIndex !== index),
-                                                }))}
-                                            >
-                                                Remove step {index + 1}
-                                            </button>
-                                        )}
-                                    </div>
-                                ))}
-                                {guide.steps.length < 50 && (
-                                    <button
-                                        className="btn btn-secondary"
-                                        type="button"
-                                        onClick={() => setGuide({
-                                            ...guide,
-                                            steps: [...guide.steps, { text: '', image: '', link: '' }],
-                                        })}
-                                    >
-                                        Add a step
-                                    </button>
-                                )}
-                            </fieldset>
-                            <button className="btn btn-primary" type="submit" disabled={saving}>
-                                {saving ? 'Publishing...' : 'Publish private guide'}
-                            </button>
-                            <button
-                                className="btn btn-secondary"
-                                type="button"
-                                onClick={() => setSelectedRequest(null)}
-                                disabled={saving}
-                            >
-                                Cancel
-                            </button>
-                        </form>
-                    </section>
-                )}
             </main>
         </div>
     );

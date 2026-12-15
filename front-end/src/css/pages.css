@@ -229,6 +229,12 @@ body {
     margin: 0;
 }
 
+.admin-request-card .admin-guide-form-section {
+    margin-top: 4px;
+    padding: 16px;
+    border: 2px solid #b8c9e0;
+}
+
 .admin-guide-form,
 .admin-steps {
     display: flex;
