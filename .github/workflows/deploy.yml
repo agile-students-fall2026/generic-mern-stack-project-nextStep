@@ -1,0 +1,28 @@
+name: Deploy to Droplet
+
+# Runs every time something is merged or pushed into master
+on:
+  push:
+    branches: [master]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update the app on the Droplet
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DROPLET_HOST }}
+          username: ${{ secrets.DROPLET_USER }}
+          key: ${{ secrets.DROPLET_SSH_KEY }}
+          # Stop at the first command that fails
+          script: |
+            set -e
+            cd /var/www/nextstep
+            git pull origin master
+            cd back-end
+            npm install
+            pm2 restart nextstep-api
+            cd ../front-end
+            npm install
+            npm run build
