@@ -1,5 +1,7 @@
 # nextStep
 
+**Live app:** [http://107.170.10.52](http://107.170.10.52)
+
 ## About
 
 nextStep is a web app that helps older adults learn how to do everyday things on popular websites, like YouTube, Amazon, and Facebook. Apps change all the time and buttons move around with every update, which makes simple tasks frustrating.
@@ -57,6 +59,15 @@ Start the back-end and the front-end in two separate terminals.
 2. Front-end: go to `front-end/`, run `npm install` once, then `npm run dev`. Open the link it prints (usually http://localhost:5173). Vite sends all `/api` calls to the back-end. If the API uses a different port, set `VITE_API_PROXY_TARGET` to its address before starting Vite (for example `http://localhost:3002`).
 
 See [back-end/readme.txt](./back-end/readme.txt) for endpoint details 
+
+## Deployment
+
+The app is deployed on a DigitalOcean Droplet: [http://107.170.10.52](http://107.170.10.52)
+
+* nginx serves the built front-end (`front-end/dist`) and sends `/api` calls to the back-end.
+* The back-end runs with pm2 on port 3001.
+* Every push to `master` is deployed automatically by GitHub Actions ([.github/workflows/deploy.yml](./.github/workflows/deploy.yml)). It connects to the Droplet over SSH, pulls the newest code, restarts the back-end, and rebuilds the front-end.
+* The Droplet has its own `.env` file. It is not in this repository.
 
 ## Running the Tests
 
