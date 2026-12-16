@@ -7,6 +7,19 @@ import './css/pages.css';
 
 const emptyGuide = { title: '', url: '', steps: [{ text: '', image: '', link: '' }] };
 
+// Adds https:// when the admin types an address like "zoom.us".
+// The back end only accepts addresses that start with http:// or https://.
+function addHttps(text) {
+    const trimmed = text.trim();
+    if (trimmed === '') {
+        return '';
+    }
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        return trimmed;
+    }
+    return 'https://' + trimmed;
+}
+
 export default function AdminPage() {
     useAccessibility();
     const { auth } = useContext(AuthContext);
@@ -75,8 +88,12 @@ export default function AdminPage() {
                 `/requests/${selectedRequest.id}/answer`,
                 {
                     title: guide.title,
-                    url: guide.url,
-                    steps: guide.steps,
+                    url: addHttps(guide.url),
+                    steps: guide.steps.map((step) => ({
+                        text: step.text,
+                        image: addHttps(step.image),
+                        link: addHttps(step.link),
+                    })),
                 },
                 { headers: { Authorization: `Bearer ${auth.accessToken}` } },
             );
@@ -149,7 +166,10 @@ export default function AdminPage() {
                                             Website URL
                                             <input
                                                 className="form-input"
-                                                type="url"
+                                                type="text"
+                                                inputMode="url"
+                                                autoCapitalize="none"
+                                                placeholder="https://example.com"
                                                 required
                                                 maxLength={2048}
                                                 value={guide.url}
@@ -174,7 +194,10 @@ export default function AdminPage() {
                                                         <input
                                                             id={`admin-step-image-${index}`}
                                                             className="form-input"
-                                                            type="url"
+                                                            type="text"
+                                                            inputMode="url"
+                                                            autoCapitalize="none"
+                                                            placeholder="https://example.com"
                                                             maxLength={2048}
                                                             value={step.image}
                                                             onChange={(event) => updateStep(index, 'image', event.target.value)}
@@ -185,7 +208,10 @@ export default function AdminPage() {
                                                         <input
                                                             id={`admin-step-link-${index}`}
                                                             className="form-input"
-                                                            type="url"
+                                                            type="text"
+                                                            inputMode="url"
+                                                            autoCapitalize="none"
+                                                            placeholder="https://example.com"
                                                             maxLength={2048}
                                                             value={step.link}
                                                             onChange={(event) => updateStep(index, 'link', event.target.value)}
